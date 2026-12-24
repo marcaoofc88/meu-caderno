@@ -194,7 +194,6 @@ body[data-forma=suave] :is(#h1 button,#trail button,#q,#novo .opc,#novo #mais,#f
 </style><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2f80ed">
 <link rel="icon" href="icone-192.png">
-<style>#fab,#asel [aria-label="Perguntar à IA"]{display:none!important}</style>
 <script src="nuvem.js"></script>
 <script>
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
@@ -442,7 +441,7 @@ const t=document.createElement('canvas'),z=Math.min(1,1200/(Math.max(w,h)*k));t.
 t.toBlob(bl=>{foto=bl;$('prev').src=t.toDataURL();$('prev').hidden=$('atalhos').hidden=false;estado('chat');abrir()})}
 ['Responder a pergunta','Explicar passo a passo','Conferir minha resposta','Só uma dica'].forEach(n=>$('atalhos').append(btn(n,()=>enviar(n))));
 async function enviar(pronto){const t=(pronto||$('perg').value).trim()||(foto?'Responda o que está na imagem':'');if(!t||ocupado)return;rec?.stop();ocupado=true;$('ini').hidden=true;msg(t,true);$('perg').value='';const out=msg('Pensando…');
-try{const sample=await IA;if(!sample){out.textContent='A IA não está disponível nesta visualização. Abra o app pelo cartão ou link dele no Claude.';return}
+try{const sample=await IA;if(!sample){out.textContent='Para usar a IA, entre em Conta → ☁️ Nuvem.';return}
 const img=foto;if(img&&!(await sample.limits()).images){out.textContent='A leitura de imagens não está disponível aqui. Digite a pergunta.';semFoto();return}
 const regra='Você é um professor particular paciente dentro de um app de caderno. Explique passo a passo, com um exemplo quando ajudar, e termine sugerindo um próximo passo curto.'+(note?' Caderno aberto: '+$('tit').textContent+'.':'')+' Responda em português do Brasil, com clareza e sem markdown. Se não tiver certeza ou não conseguir ler algo, diga. ';
 const pedido=modo=='teste'?'Avalie o quanto o estudante sabe, só com base na explicação abaixo (pode ter vindo de ditado, ignore pequenos erros de transcrição). Dê uma nota de 0 a 10, o que está certo, o que está errado, o que faltou e uma pergunta para continuar. Explicação: '+t:t+(img?' (veja a imagem, um recorte da folha)':'');
@@ -614,7 +613,7 @@ G.replaceChildren(...lista.map(([k,t,d,f])=>{const b=btn('',f,'carta');b.innerHT
 const mais2=btn('Ferramentas',()=>{montar();$('ini').hidden=!$('ini').hidden});$('area').after(mais2);
 async function gerar(tipo){if(ocupado)return;let tema=$('perg').value.trim(),img=null;if(!tema){if(note){sel=[];draw();img=await new Promise(r=>cv.toBlob(r))}else{tema=await ask('Sobre qual assunto?',{value:''});if(!tema)return}}
 ocupado=true;$('ini').hidden=true;$('perg').value='';msg((tipo=='quiz'?'Quiz':'Flashcards')+': '+(tema||'esta página'),true);const out=msg('Preparando…');
-try{const sample=await IA;if(!sample){out.textContent='A IA não está disponível nesta visualização. Abra o app pelo link do Claude.';return}
+try{const sample=await IA;if(!sample){out.textContent='Para usar a IA, entre em Conta → ☁️ Nuvem.';return}
 const forma2=tipo=='quiz'?'{"itens":[{"p":"pergunta","o":["a","b","c","d"],"c":0,"e":"explicação curta"}]} com 5 questões, c é o índice da correta':'{"itens":[{"p":"pergunta","r":"resposta curta"}]} com 6 cartões';
 const r=await sample(`Crie material de estudo em português do Brasil sobre ${img?'o conteúdo da imagem (página do caderno)':tema}. Responda somente com JSON no formato ${forma2}. Se não houver conteúdo legível, responda {"itens":[]}.`,{cache:false,...(img?{images:[img]}:{})});
 const it=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1)).itens.filter(q=>q.p&&(tipo=='quiz'?q.o?.[q.c]!==undefined:q.r));if(!it.length){out.textContent='Não encontrei conteúdo para isso. Escreva o assunto na caixa e tente de novo.';return}
