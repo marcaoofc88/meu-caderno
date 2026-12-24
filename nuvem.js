@@ -16,7 +16,7 @@ const downloads={save:async({filename,data})=>{const a=document.createElement('a
 const b64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
 const sample=async(entrada,op={})=>{const contents=(typeof entrada=='string'?[{role:'user',content:entrada}]:entrada).map(m=>({role:m.role=='assistant'?'model':'user',parts:[{text:m.content}]}));
 for(const img of op.images||[])contents[contents.length-1].parts.push({inline_data:{mime_type:img.type||'image/png',data:await b64(img)}});
-const j=await(await api('/functions/v1/ia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents})}).catch(e=>{if(e.code==429)e.code='rate_limited';throw e})).json();op.onText?.({text:j.text});return j};
+const j=await(await api('/functions/v1/hyper-endpoint',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents})}).catch(e=>{if(e.code==429)e.code='rate_limited';throw e})).json();op.onText?.({text:j.text});return j};
 sample.limits=async()=>({images:{}});
 window.claude={use:async n=>n=='downloads'?downloads:!ses?null:n=='sample'?sample:n=='db'?db:n=='user'?{id:async()=>ses.id}:n=='assets'?assets:null};
 addEventListener('DOMContentLoaded',()=>{
