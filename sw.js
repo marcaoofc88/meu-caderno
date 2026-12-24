@@ -1,0 +1,6 @@
+const V='caderno-v1',APP=['./','index.html','manifest.json','icone-192.png','icone-512.png'],LIBS=["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js", "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(async c=>{await c.addAll(APP);await Promise.allSettled(LIBS.map(u=>c.add(u)))}).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('caderno-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith('http'))return;const meu=new URL(r.url).origin===location.origin;
+const guarda=res=>{if(res.ok||res.type==='opaque'){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res};
+e.respondWith(meu?fetch(r).then(guarda).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))):caches.match(r).then(m=>m||fetch(r).then(guarda)))});
