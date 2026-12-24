@@ -195,8 +195,8 @@ body[data-forma=suave] :is(#h1 button,#trail button,#q,#novo .opc,#novo #mais,#f
 <meta name="theme-color" content="#2f80ed">
 <link rel="icon" href="icone-192.png">
 <style>#fab,#asel [aria-label="Perguntar à IA"]{display:none!important}</style>
+<script src="nuvem.js"></script>
 <script>
-window.claude={use:async n=>n=='downloads'?{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}:null};
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 navigator.storage?.persist?.();
 </script>
@@ -512,7 +512,7 @@ function desenharPdf(p,larg){const k=chave(p,larg);if(cache.has(k))return Promis
 const d=await abrirDoc(p.pdf),pg=await d.getPage(p.n),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(larg/v.width,larg*1.5/v.height)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:vp}).promise;pg.cleanup();cache.set(k,c);
 const iguais=[...cache.keys()].filter(q=>q.endsWith(':'+larg));while(iguais.length>(larg>300?4:50))cache.delete(iguais.shift());return c}).finally(()=>delete pend[k]);vez=r.catch(()=>{});return pend[k]=r}
 async function libsPdf(){await lib('pdf.js/3.11.174/pdf.min.js');await lib('pdf.js/3.11.174/pdf.worker.min.js')}
-async function arquivo(id){let b=await get('pdf:'+id);if(b)return b;const info=note?.pdf?.id==id&&note.pdf;if(!info?.parts)throw 0;const partes=[];for(let i=0;i<info.parts.length;i++){warn(`Baixando o PDF (${i+1} de ${info.parts.length})…`);const r=await fetch('/_blob/'+info.parts[i]);if(!r.ok)throw 0;partes.push(await r.blob())}b=new Blob(partes,{type:'application/pdf'});lput('pdf:'+id,b);warn('');return b}
+async function arquivo(id){let b=await get('pdf:'+id);if(b)return b;const info=note?.pdf?.id==id&&note.pdf;if(!info?.parts)throw 0;const partes=[];for(let i=0;i<info.parts.length;i++){warn(`Baixando o PDF (${i+1} de ${info.parts.length})…`);const r=await window.baixarBlob(info.parts[i]);if(!r.ok)throw 0;partes.push(await r.blob())}b=new Blob(partes,{type:'application/pdf'});lput('pdf:'+id,b);warn('');return b}
 function abrirDoc(id){return docs[id]||(docs[id]=(async()=>{await libsPdf();return pdfjsLib.getDocument({data:await(await arquivo(id)).arrayBuffer(),isEvalSupported:false}).promise})().catch(e=>{delete docs[id];throw e}))}
 const enviando={};
 async function enviarPdf(nb,id){if(enviando[id])return;enviando[id]=1;try{if((note&&nid==nb?note:await get('n:'+nb))?.pdf?.parts)return;const a=await window.claude?.use?.('assets'),b=await get('pdf:'+id);if(!a||!b){warn('O PDF ficou salvo só neste aparelho.');return}
