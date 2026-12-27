@@ -14,11 +14,19 @@ const assets={upload:async b=>{const id=Date.now().toString(36)+Math.random().to
 window.baixarBlob=id=>api(`/storage/v1/object/authenticated/pdfs/${ses.id}/${id}`);
 const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
 const b64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
-const sample=async(entrada,op={})=>{const contents=(typeof entrada=='string'?[{role:'user',content:entrada}]:entrada).map(m=>({role:m.role=='assistant'?'model':'user',parts:[{text:m.content}]}));
-for(const img of op.images||[])contents[contents.length-1].parts.push({inline_data:{mime_type:img.type||'image/png',data:await b64(img)}});
-const j=await(await api('/functions/v1/hyper-endpoint',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents})}).catch(e=>{if(e.code==429)e.code='rate_limited';throw e})).json();op.onText?.({text:j.text});return j};
+async function reduzir(img){try{const m=await createImageBitmap(img),k=Math.min(1,1280/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8))||img}catch(e){return img}}
+let aparelho=localStorage.getItem('aparelho');if(!aparelho){aparelho=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('aparelho',aparelho)}
+const falha=(code,msg)=>Object.assign(new Error(msg||code),{code});
+const sample=async(entrada,op={})=>{const contents=(typeof entrada=='string'?[{role:'user',content:entrada}]:entrada).map(m=>({role:m.role=='assistant'?'model':'user',parts:[{text:String(m.content).slice(0,6000)}]}));
+for(let img of op.images||[]){img=await reduzir(img);contents[contents.length-1].parts.push({inline_data:{mime_type:img.type||'image/jpeg',data:await b64(img)}})}
+const h={apikey:K,'Content-Type':'application/json','x-aparelho':aparelho};if(ses){try{h.Authorization='Bearer '+await token()}catch(e){}}
+const corta=new AbortController;let relogio;const vivo=()=>{clearTimeout(relogio);relogio=setTimeout(()=>corta.abort(),45000)};vivo();
+try{const r=await fetch(U+'/functions/v1/hyper-endpoint',{method:'POST',headers:h,body:JSON.stringify({contents}),signal:corta.signal,cache:'no-store'});
+if(!r.ok)throw falha(r.status==429?'rate_limited':'erro');
+const leitor=r.body.getReader(),dec=new TextDecoder;let text='';for(;;){const{done,value}=await leitor.read();if(done)break;vivo();text+=dec.decode(value,{stream:true});op.onText?.({text})}
+if(!text.trim())throw falha('erro','vazio');return{text,truncated:false}}finally{clearTimeout(relogio)}};
 sample.limits=async()=>({images:{}});
-window.claude={use:async n=>n=='downloads'?downloads:!ses?null:n=='sample'?sample:n=='db'?db:n=='user'?{id:async()=>ses.id}:n=='assets'?assets:null};
+window.claude={use:async n=>n=='downloads'?downloads:n=='sample'?sample:!ses?null:n=='db'?db:n=='user'?{id:async()=>ses.id}:n=='assets'?assets:null};
 addEventListener('DOMContentLoaded',()=>{
 const d=document.createElement('dialog');d.id='nv';
 d.innerHTML='<h3>Nuvem</h3><p id="nvm"></p><input id="nve" type="email" placeholder="Seu e-mail" autocomplete="email"><input id="nvs" type="password" placeholder="Senha da nuvem (6 ou mais)" autocomplete="current-password"><div class="row"><button id="nvf">Fechar</button><button id="nvc">Criar conta</button><button id="nvi" class="pri">Entrar</button></div>';

@@ -50,3 +50,11 @@ $('st').after(grade);
 /* avisos somem sozinhos e não bloqueiam toques */
 let someAviso;new MutationObserver(()=>{clearTimeout(someAviso);const t=$('aviso').textContent;if(t&&!t.endsWith('…'))someAviso=setTimeout(()=>warn(''),4500)}).observe($('aviso'),{childList:true,characterData:true,subtree:true});
 $('aviso').style.pointerEvents='none';
+/* quantidade de linhas pronta */
+const qtd=document.createElement('div');qtd.id='qtd';
+const linhasAtuais=()=>Math.ceil(PH/(P().gap||(P().paper=='caligrafia'?72:32))-.001)-1;
+const marcaQtd=()=>{if(note)[...qtd.children].forEach(b=>b.classList.toggle('on',+b.dataset.n==linhasAtuais()))};
+for(const n of[15,20,30,45,60]){const b=btn(String(n),()=>{P().gap=PH/(n+1);if(P().paper=='liso')P().paper=$('paper').value='pautado';save();$('dens').value=99-P().gap;draw();atualiza();marcaQtd()});b.dataset.n=n;b.ariaLabel=n+' linhas';qtd.append(b)}
+const rotQtd=document.createElement('h3');rotQtd.textContent='Linhas por folha';$('dens').before(rotQtd,qtd);
+new MutationObserver(marcaQtd).observe($('fo'),{attributes:true,attributeFilter:['open']});['click','input'].forEach(e=>$('fo').addEventListener(e,()=>setTimeout(marcaQtd)));
+const estiloQtd=document.createElement('style');estiloQtd.textContent='#qtd{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}#qtd button{padding:0;min-width:0}';document.head.append(estiloQtd);
