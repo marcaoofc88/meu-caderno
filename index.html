@@ -240,6 +240,21 @@ body.full[data-pos=cima] #ed #lz{top:calc(54px + 54px*var(--s,1) + 14px);bottom:
 .ordem-linha .ordem-alca{touch-action:none;cursor:grab;background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 55%,#000),color-mix(in srgb,var(--g2) 55%,#000));color:#fff;border-color:transparent;box-shadow:0 3px 9px color-mix(in srgb,var(--g2) 40%,transparent);font-weight:800}
 .ordem-linha.segurando{position:relative;z-index:2;border-color:transparent;outline:3px solid color-mix(in srgb,var(--g2) 70%,#fff);box-shadow:0 12px 26px color-mix(in srgb,var(--g1) 38%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--g1) 24%,var(--card)),color-mix(in srgb,var(--g2) 24%,var(--card)))}
 #ordemPadrao{background:linear-gradient(150deg,color-mix(in srgb,var(--g1) 16%,var(--card)),color-mix(in srgb,var(--g2) 16%,var(--card)));border:1px solid color-mix(in srgb,var(--g1) 38%,var(--bd));color:var(--tx);font-weight:700}
+
+/* Conforto visual (pedido 28/12): sem caixinha azul do navegador.
+   O destaque de toque azul padrao do Android sai; no lugar, resposta
+   suave no clima do tema. Teclado continua enxergando o foco. */
+*{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),[tabindex]:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--g2) 72%,var(--tx));outline-offset:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--g1) 26%,transparent)}
+button:active{filter:brightness(.96);box-shadow:0 2px 10px color-mix(in srgb,var(--g1) 30%,transparent)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:color-mix(in srgb,var(--g1) 65%,var(--bd));box-shadow:0 0 0 3px color-mix(in srgb,var(--g1) 24%,transparent)}
+/* Folhas que fecham arrastando para baixo ou tocando fora */
+.alca-folha{flex:none;display:flex;align-items:center;justify-content:center;height:26px;margin:-8px -8px 4px;cursor:grab;touch-action:none}
+.alca-folha:before{content:"";width:46px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--g1) 45%,var(--bd))}
+.alca-folha:active{cursor:grabbing}
+dialog.folha-arrastando{transition:none}
+dialog.folha-voltando{transition:transform .22s ease}
 </style>
 </head><body>
 <header id="h1"><h1>Meu Caderno<small id="ola"></small></h1><button id="conta">Conta</button><button id="modo" aria-label="Alternar grade e lista"></button><button id="tema" aria-label="Aparência"></button><button id="cron" title="Cronômetro de estudo">Foco</button></header>
@@ -1074,4 +1089,31 @@ const tinhaContas=contas.length>0;
 try{await Promise.race([nuvem(),new Promise((a,b)=>setTimeout(b,15000))]);if(col)status('Conectado à sua conta.')}catch(e){col=null;warn('Sem conexão com a nuvem agora. Salvando neste aparelho; recarregue para sincronizar.');return}
 if(!tinhaContas){try{contas=await get('contas')||contas}catch(e){}if(contas.length&&!conta&&!$('ln').value&&!$('ls').value){if(contas.length==1&&!ocultas().length){alvo=contas[0];tela('entrar')}else tela('lista')}}
 })().catch(()=>{try{tela(contas.length?'lista':'nova')}catch(e){}$('le').textContent='Algo falhou ao abrir. Recarregue a página; seus cadernos continuam guardados neste aparelho.'});
-</script><script src="extras.js"></script><script src="temas.js"></script></body></html>
+</script><script src="extras.js"></script><script src="temas.js"></script>
+<script>
+/* Folhas (temas, galeria e equivalentes): fechar arrastando para baixo
+   pela alca do topo ou tocando fora. Botao Fechar continua.
+   Fora de proposito, por seguranca: confirmacoes e texto digitado
+   (dlg, dx, tf, pk, nv, nvn, rv) mantem o comportamento atual;
+   para ninguem perder o que digitou nem confirmar sem querer.
+   ia/nav ja fechavam tocando fora antes: mantido, sem alca nova. */
+(()=>{const SEGUROS=new Set(['tm','gal','menu','mat','acoes','ct','fc','fo','bc','calc','lixeira']);
+const seguro=d=>d&&d.tagName=='DIALOG'&&(SEGUROS.has(d.id)||(!d.id&&!d.querySelector('input,textarea,select')));
+const preparar=d=>{if(!seguro(d)||d.querySelector(':scope>.alca-folha'))return;
+ const a=document.createElement('div');a.className='alca-folha';a.setAttribute('aria-hidden','true');d.prepend(a);
+ let y0=null,t0=0,dy=0;
+ a.addEventListener('pointerdown',e=>{y0=e.clientY;t0=Date.now();dy=0;d.classList.remove('folha-voltando');d.classList.add('folha-arrastando');try{a.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ a.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);d.style.transform='translateY('+dy+'px)'});
+ const soltar=()=>{if(y0===null)return;const rapido=dy>36&&Date.now()-t0<280;y0=null;d.classList.remove('folha-arrastando');
+  if(dy>84||rapido){d.classList.add('folha-voltando');d.style.transform='translateY(110%)';
+   setTimeout(()=>{d.close();d.classList.remove('folha-voltando');d.style.transform=''},190)}
+  else{d.classList.add('folha-voltando');d.style.transform='';setTimeout(()=>d.classList.remove('folha-voltando'),240)}dy=0};
+ a.addEventListener('pointerup',soltar);a.addEventListener('pointercancel',soltar)};
+document.querySelectorAll('dialog').forEach(preparar);
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1){preparar(n);n.querySelectorAll?.('dialog').forEach(preparar)}}))).observe(document.body,{childList:true,subtree:true});
+let fora=null;
+document.addEventListener('pointerdown',e=>{fora=seguro(e.target)&&e.target.open?e.target:null},true);
+document.addEventListener('click',e=>{if(fora&&e.target===fora&&fora.open)fora.close();fora=null},true);
+})();
+</script>
+</body></html>
