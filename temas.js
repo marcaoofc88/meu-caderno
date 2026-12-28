@@ -16,19 +16,41 @@ const MOV={cai:'Caindo',sobe:'Subindo',pisca:'Piscando',flutua:'Flutuando',deriv
 const EF=['estrela','neve','flor','folha','coracao','pomba','cruz','nota','bola','balao','gota','borboleta','morcego','fantasma','peixe','foguete','pata','trevo','diamante','presente'];
 const prepara=()=>{const e=ap.efeito||'';if(e){const[f]=e.split(':');if(FIG[f]&&e!=f)FIG[e]=FIG[f]}};
 const depois=()=>{const c=ap.cena||'';let d=$('cena');d.style.backgroundImage=CENAS[c]||'';d.className=c=='Aurora'?'aurora':'';$('chuva').dataset.mov=(ap.efeito||'').split(':')[1]||'cai'};
-const d=document.createElement('div');d.id='cena';document.body.prepend(d);chaves.push('cena');
+window.CENAS=CENAS;const d=document.createElement('div');d.id='cena';document.body.prepend(d);chaves.push('cena');
 const e0=enfeitar;enfeitar=()=>{prepara();e0();depois()};
 /* galeria */
 const tm=$('tm');[...tm.querySelectorAll('h3')].forEach(h=>{if(['Temas prontos','Desenho de fundo','Efeito animado','Emblema no fundo'].includes(h.textContent)){h.hidden=true;h.nextElementSibling.hidden=true}});
-const gal=document.createElement('dialog');gal.id='gal';gal.innerHTML='<div class="gtopo"><h3>Galeria</h3><button id="gx">Fechar</button></div><div id="gabas"></div><input id="gq" placeholder="Buscar"><p id="gn"></p><div id="gg"></div>';document.body.append(gal);
-const limpo={fonte:'Padrão',m:'',emblema:'',capa:'',efeito:'',pat:'',cena:'',veu:55};
-const ABAS={Temas:()=>Object.entries(TEMAS).map(([n,t],i)=>({n,fundo:`linear-gradient(135deg,${t.g})`,fig:(t.emblema||(t.pat||'').slice(2)),on:false,f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}Object.assign(ap,limpo,t)}})),
-Fundos:()=>[['Sem desenho','nada'],...Object.keys(geo).map(k=>[k,'g-'+k]),...figs.map(k=>[nm(k),'f-'+k])].map(([n,v])=>({n,fundo:PAD[v]||'none',on:ap.pat==v,f:()=>ap.pat=v})),
-'Cenários':()=>[['Nenhum',''],...Object.keys(CENAS).map(k=>[k,k])].map(([n,v])=>({n,fundo:CENAS[v]||'none',capa:1,on:(ap.cena||'')==v,f:()=>ap.cena=v})),
-Efeitos:()=>[{n:'Nenhum',on:!ap.efeito,f:()=>ap.efeito=''},...EF.flatMap(k=>Object.entries(MOV).map(([m,r])=>({n:nm(k)+' · '+r,fig:k,on:ap.efeito==k+':'+m,f:()=>ap.efeito=k+':'+m})))],
-Emblemas:()=>[['Nenhum',''],...figs.map(k=>[nm(k),k])].map(([n,v])=>({n,fig:v,on:(ap.emblema||'')==v,f:()=>ap.emblema=v}))};
-let aba='Temas';
-function mostrar(){$('gabas').replaceChildren(...Object.keys(ABAS).map(a=>btn(a,()=>{aba=a;$('gq').value='';mostrar()},a==aba?'on':'')));const q=$('gq').value.toLowerCase(),L2=ABAS[aba]().filter(i=>i.n.toLowerCase().includes(q));$('gn').textContent=L2.length+' opções';
-$('gg').replaceChildren(...L2.map(i=>{const b=btn('',()=>{i.f();aplicar();mostrar()},'gc'+(i.on?' sel':'')),v=document.createElement('span'),t=document.createElement('small');if(i.fundo){v.style.background=i.fundo;if(i.capa)v.style.backgroundSize='cover'}if(i.fig&&FIG[i.fig])v.innerHTML=figura(i.fig);t.textContent=i.n;b.append(v,t);return b}))}
-const abre=btn('Abrir galeria de temas, fundos e efeitos',()=>{tm.close();mostrar();gal.showModal()},'pri op');tm.querySelector('h3').before(abre);
-$('gq').oninput=mostrar;$('gx').onclick=()=>gal.close();window.ABAS=ABAS;enfeitar()})();
+const gal=document.createElement('dialog');gal.id='gal';gal.innerHTML='<div class="gtopo"><h3>Galeria</h3><button id="gx">Fechar</button></div><div id="gabas"></div><input id="gq" placeholder="Buscar"><div id="gcats"></div><p id="gn"></p><div id="gg"></div>';document.body.append(gal);
+const limpo={m:'',emblema:'',capa:'',efeito:'',pat:'',cena:'',veu:55,efeitoTitulo:'',efeitoCapa:'',moldura:'',fita:'',pauta:'',gm:'',gd:'',temaNome:''};
+const GDANG={v:180,h:90,d:135,d2:45};
+/* 500 temas sob demanda: catalogo so carrega ao abrir a galeria */
+let temas500Pronto=null;const carregarTemas500=()=>{if(window.TEMAS500)return Promise.resolve();if(temas500Pronto)return temas500Pronto;
+temas500Pronto=new Promise(ok=>{const s=document.createElement('script');s.src='temas500.js';s.onload=ok;s.onerror=()=>{temas500Pronto=null;ok()};document.head.append(s)});return temas500Pronto};
+const tema500Item=(t,i)=>{const[n,ci,g1,gm,g2,dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta]=t;
+return{n,cat:window.TEMAS500.cats[ci],fundo:`linear-gradient(${GDANG[dir]||135}deg,${g1},${gm},${g2})`,fig:emblema||((pat||'').startsWith('f-')?pat.slice(2):''),on:ap.temaNome==n,
+f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}const fonteAtual=ap.fonte;
+Object.assign(ap,limpo,{g:[g1,g2],gm,gd:dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta,temaNome:n});ap.fonte=fonteAtual}}};
+const ABAS={Temas:()=>window.TEMAS500?window.TEMAS500.lista.map(tema500Item):Object.entries(TEMAS).map(([n,t],i)=>({n,fundo:`linear-gradient(135deg,${t.g})`,fig:(t.emblema||(t.pat||'').slice(2)),on:ap.temaNome==n,f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}const fonteAtual=ap.fonte;Object.assign(ap,limpo,t,{temaNome:n});ap.fonte=fonteAtual}})),
+Fundos:()=>[['Sem desenho','nada'],...Object.keys(geo).map(k=>[k,'g-'+k]),...figs.map(k=>[nm(k),'f-'+k])].map(([n,v])=>({n,fundo:PAD[v]||'none',texto:v=='nada'?'—':'',on:ap.pat==v,f:()=>ap.pat=v})),
+'Cenários':()=>[['Nenhum',''],...Object.keys(CENAS).map(k=>[k,k])].map(([n,v])=>({n,fundo:CENAS[v]||'none',texto:v?'':'—',capa:1,pos:'center bottom',on:(ap.cena||'')==v,f:()=>ap.cena=v})),
+Efeitos:()=>[{n:'Nenhum',texto:'—',on:!ap.efeito,f:()=>ap.efeito=''},...EF.flatMap(k=>Object.entries(MOV).map(([m,r])=>({n:nm(k)+' · '+r,fig:k,on:ap.efeito==k+':'+m,f:()=>ap.efeito=k+':'+m})))],
+Emblemas:()=>[['Nenhum',''],...figs.map(k=>[nm(k),k])].map(([n,v])=>({n,fig:v,texto:v?'':'—',on:(ap.emblema||'')==v,f:()=>ap.emblema=v}))};
+let aba='Temas',limite=36,catSel='';
+function mostrar(){const gg0=$('gg'),rolY=gg0?gg0.scrollTop:0;$('gabas').replaceChildren(...Object.keys(ABAS).map(a=>btn(a,()=>{aba=a;limite=36;catSel='';$('gq').value='';mostrar()},a==aba?'on':'')));
+const q=$('gq').value.toLowerCase(),todos=ABAS[aba](),cats=[...new Set(todos.map(i=>i.cat).filter(Boolean))];
+$('gcats').replaceChildren(...(cats.length>1?['',...cats].map(c=>btn(c||'Todas',()=>{catSel=c;limite=36;mostrar()},catSel==c?'on':'')):[]));
+const L2=todos.filter(i=>(!catSel||i.cat==catSel)&&(i.n+' '+(i.cat||'')).toLowerCase().includes(q));
+$('gn').textContent=L2.length+' opções'+(L2.length>limite?' · mostrando '+limite:'');
+const itens=L2.slice(0,limite).map(i=>{const b=btn('',()=>{i.f();aplicar();mostrar()},'gc'+(i.on?' sel':'')),v=document.createElement('span'),t=document.createElement('small');
+if(i.fundo){v.style.background=i.fundo;if(i.capa||i.tam)v.style.backgroundSize=i.tam||'cover';if(i.pos)v.style.backgroundPosition=i.pos}
+if(['Capas','Efeito de capa','Molduras','Fundos','Cenários'].includes(aba))v.style.backgroundColor='color-mix(in srgb,var(--g1) 45%,#1e293b)';
+if(aba=='Pautas')v.style.backgroundColor='#fff';
+if(aba=='Título'){v.style.display='block';v.style.textAlign='center';v.style.lineHeight='58px';v.style.overflow='hidden'}if(i.fig&&FIG[i.fig])v.innerHTML=figura(i.fig);if(i.svg)v.innerHTML=i.svg;
+if(i.texto){v.textContent=i.texto;v.style.fontSize='22px';if(i.estilo)for(const[k,val]of Object.entries(i.estilo))v.style.setProperty(k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),val)}
+if(i.css&&['Molduras','Fitas','Efeito de capa'].includes(aba))v.style.cssText+=';'+i.css;
+t.textContent=i.n;b.append(v,t);return b});
+if(L2.length>limite)itens.push(btn('Mostrar mais ('+(L2.length-limite)+' restantes)',()=>{limite+=36;mostrar()},'pri'));
+if(itens.length)itens.at(-1).id=L2.length>limite?'gmais':'';
+$('gg').replaceChildren(...itens);$('gg').scrollTop=rolY}
+const abre=btn('Abrir galeria de temas, fundos e efeitos',()=>{tm.close();mostrar();gal.showModal();Promise.all([carregarTemas500(),window.__persCarregar?window.__persCarregar():0]).then(()=>{if(gal.open)mostrar()})},'pri op');tm.querySelector('h3').before(abre);
+$('gq').oninput=()=>{limite=36;mostrar()};$('gx').onclick=()=>gal.close();window.ABAS=ABAS;enfeitar()})();

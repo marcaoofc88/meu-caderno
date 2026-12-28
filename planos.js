@@ -1,7 +1,7 @@
 // Meu Caderno - planos.js (final) - carregar DEPOIS de nuvem.js
 // Estado vem do servidor (assinaturas, RLS so a propria linha). localStorage e so cache.
 (()=>{const U='https://ndwktxdrqwgalxepmcbl.supabase.co',K='sb_publishable_He6cWssNHWtQ1kaSbaqpPA_lboV7wOH';
-const LIMITES={gratuito:{cadernos:8,pdfs:5,flashcards:100,temas:12,iaDia:5},teste:{cadernos:Infinity,pdfs:Infinity,flashcards:Infinity,temas:100,iaDia:30},pro:{cadernos:Infinity,pdfs:Infinity,flashcards:Infinity,temas:100,iaDia:30}};
+const LIMITES={gratuito:{cadernos:8,pdfs:5,flashcards:100,temas:12,iaDia:5},teste:{cadernos:Infinity,pdfs:Infinity,flashcards:Infinity,temas:500,iaDia:30},pro:{cadernos:Infinity,pdfs:Infinity,flashcards:Infinity,temas:500,iaDia:30}};
 let estado={estado:'gratuito',testeFim:null,proFim:null,jaTestou:false};try{const c=JSON.parse(localStorage.getItem('plano-cache'));if(c&&LIMITES[c.estado])estado=c}catch(e){}
 const ses=()=>{try{return JSON.parse(localStorage.getItem('sb'))}catch(e){return null}};
 async function token(){const s=ses();if(!s)return null;
@@ -28,8 +28,8 @@ const fmt=d=>d?new Date(d).toLocaleDateString('pt-BR'):'';
 function abrir(){const d=document.createElement('dialog');d.style.cssText='max-width:92vw;width:420px;border-radius:16px;padding:20px';
  const nome=estado.estado==='pro'?'Pro até '+fmt(estado.proFim):estado.estado==='teste'?'Teste Pro até '+fmt(estado.testeFim):'Gratuito';
  d.innerHTML=`<h2 style="margin:0 0 8px">Planos</h2><p>Seu plano: <b>${nome}</b></p>
- <p><b>Gratuito:</b> 8 cadernos, pastas infinitas, 5 PDFs, 100 flashcards, 12 dos 100 temas, IA 5 perguntas por dia.</p>
- <p><b>Pro:</b> cadernos, PDFs e flashcards sem limite prático, todos os 100 temas, IA 30 perguntas por dia.</p>
+ <p><b>Gratuito:</b> 8 cadernos, pastas infinitas, 5 PDFs, 100 flashcards, 12 dos 500 temas, IA 5 perguntas por dia.</p>
+ <p><b>Pro:</b> cadernos, PDFs e flashcards sem limite prático, todos os 500 temas, IA 30 perguntas por dia.</p>
  <p>No lançamento, de <s>R$ 29,90</s> por <b>R$ 19,90 no primeiro ano</b>, no Pix, com o mesmo valor travado na renovação do ano seguinte. Sem renovação automática.</p>
  <h3 style="margin:14px 0 6px">Como assinar, passo a passo</h3><ol style="margin:0;padding-left:20px">
  <li>Toque em Assinar e chame a gente na DM do Instagram (@codigoocultodev).</li>
