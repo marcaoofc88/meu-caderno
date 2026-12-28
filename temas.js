@@ -20,7 +20,7 @@ const e0=enfeitar;enfeitar=()=>{prepara();e0();depois()};
 const tm=$('tm');[...tm.querySelectorAll('h3')].forEach(h=>{if(['Temas prontos','Desenho de fundo','Efeito animado','Emblema no fundo'].includes(h.textContent)){h.hidden=true;h.nextElementSibling.hidden=true}});
 const gal=document.createElement('dialog');gal.id='gal';gal.innerHTML='<div class="gtopo"><h3>Galeria</h3><button id="gx">Fechar</button></div><div id="gabas"></div><input id="gq" placeholder="Buscar"><p id="gn"></p><div id="gg"></div>';document.body.append(gal);
 const limpo={fonte:'Padrão',m:'',emblema:'',capa:'',efeito:'',pat:'',cena:'',veu:55};
-const ABAS={Temas:()=>Object.entries(TEMAS).map(([n,t])=>({n,fundo:`linear-gradient(135deg,${t.g})`,fig:(t.emblema||(t.pat||'').slice(2)),on:false,f:()=>Object.assign(ap,limpo,t)})),
+const ABAS={Temas:()=>Object.entries(TEMAS).map(([n,t],i)=>({n,fundo:`linear-gradient(135deg,${t.g})`,fig:(t.emblema||(t.pat||'').slice(2)),on:false,f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}Object.assign(ap,limpo,t)}})),
 Fundos:()=>[['Sem desenho','nada'],...Object.keys(geo).map(k=>[k,'g-'+k]),...figs.map(k=>[nm(k),'f-'+k])].map(([n,v])=>({n,fundo:PAD[v]||'none',on:ap.pat==v,f:()=>ap.pat=v})),
 'Cenários':()=>[['Nenhum',''],...Object.keys(CENAS).map(k=>[k,k])].map(([n,v])=>({n,fundo:CENAS[v]||'none',capa:1,on:(ap.cena||'')==v,f:()=>ap.cena=v})),
 Efeitos:()=>[{n:'Nenhum',on:!ap.efeito,f:()=>ap.efeito=''},...EF.flatMap(k=>Object.entries(MOV).map(([m,r])=>({n:nm(k)+' · '+r,fig:k,on:ap.efeito==k+':'+m,f:()=>ap.efeito=k+':'+m})))],

@@ -2,7 +2,7 @@
 // Estado vem do servidor (assinaturas, RLS so a propria linha). localStorage e so cache.
 (()=>{const U='https://ndwktxdrqwgalxepmcbl.supabase.co',K='sb_publishable_He6cWssNHWtQ1kaSbaqpPA_lboV7wOH';
 const LIMITES={gratuito:{cadernos:8,pdfs:5,flashcards:100,temas:12,iaDia:5},teste:{cadernos:Infinity,pdfs:Infinity,flashcards:Infinity,temas:57,iaDia:30},pro:{cadernos:Infinity,pdfs:Infinity,flashcards:Infinity,temas:57,iaDia:30}};
-let estado={estado:'gratuito',testeFim:null,proFim:null,jaTestou:false};
+let estado={estado:'gratuito',testeFim:null,proFim:null,jaTestou:false};try{const c=JSON.parse(localStorage.getItem('plano-cache'));if(c&&LIMITES[c.estado])estado=c}catch(e){}
 const ses=()=>{try{return JSON.parse(localStorage.getItem('sb'))}catch(e){return null}};
 async function token(){const s=ses();if(!s)return null;
  if(Date.now()<s.x-60000)return s.a;
@@ -14,8 +14,8 @@ async function carregar(){const t=await token();if(!t){estado={estado:'gratuito'
  const r=await fetch(U+'/rest/v1/assinaturas?select=*',{headers:{apikey:K,Authorization:'Bearer '+t},cache:'no-store'});
  if(!r.ok)return estado;const a=(await r.json())[0];const agora=Date.now();
  estado={estado:a?.pro_fim&&new Date(a.pro_fim)>agora?'pro':a?.teste_fim&&new Date(a.teste_fim)>agora?'teste':'gratuito',
-  testeFim:a?.teste_fim||null,proFim:a?.pro_fim||null,jaTestou:!!a?.teste_inicio};return estado}
-window.planoAtual=()=>({...estado,limites:LIMITES[estado.estado]});
+  testeFim:a?.teste_fim||null,proFim:a?.pro_fim||null,jaTestou:!!a?.teste_inicio};try{localStorage.setItem('plano-cache',JSON.stringify(estado))}catch(e){}return estado}
+window.planoAtual=()=>({...estado,limites:LIMITES[estado.estado]});window.atualizarPlano=carregar;
 window.podeCriar=(tipo,atual)=>atual<LIMITES[estado.estado][tipo];
 window.avisoLimite=(tipo)=>{const nomes={cadernos:'8 cadernos',pdfs:'5 PDFs',flashcards:'100 flashcards',temas:'12 temas'};
  alert('Você chegou ao limite do gratuito ('+nomes[tipo]+'). Teste o Pro por 14 dias ou assine no lançamento: de R$ 29,90 por R$ 19,90 no primeiro ano, com o mesmo valor travado na renovação seguinte.')};
