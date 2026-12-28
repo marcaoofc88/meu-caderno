@@ -1,10 +1,10 @@
 (()=>{const U='https://ndwktxdrqwgalxepmcbl.supabase.co',K='sb_publishable_He6cWssNHWtQ1kaSbaqpPA_lboV7wOH';
 let ses=null;try{ses=JSON.parse(localStorage.getItem('sb'))}catch(e){}
 const guardar=s=>{ses=s&&{a:s.access_token,r:s.refresh_token,x:Date.now()+s.expires_in*1000,id:s.user.id,email:s.user.email};localStorage.setItem('sb',JSON.stringify(ses))};
-async function auth(caminho,corpo){const r=await fetch(U+'/auth/v1/'+caminho,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(corpo)}),j=await r.json();if(!r.ok)throw Object.assign(new Error(j.msg||j.error_description||'Erro'),{code:j.error_code});return j}
+async function auth(caminho,corpo){const corta=new AbortController;const rel=setTimeout(()=>corta.abort(),15000);let r;try{r=await fetch(U+'/auth/v1/'+caminho,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(corpo),signal:corta.signal})}catch(e){throw Object.assign(new Error('Sem resposta da nuvem. Confira a internet e tente de novo.'),{code:'timeout'})}finally{clearTimeout(rel)}const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.msg||j.error_description||'Erro'),{code:j.error_code});return j}
 let renovando=null;
 async function token(){if(Date.now()>ses.x-60000){renovando=renovando||auth('token?grant_type=refresh_token',{refresh_token:ses.r}).then(guardar).finally(()=>renovando=null);await renovando}return ses.a}
-async function api(caminho,op={}){const r=await fetch(U+caminho,{...op,cache:'no-store',headers:{apikey:K,Authorization:'Bearer '+await token(),...op.headers}});if(!r.ok)throw Object.assign(new Error('nuvem '+r.status),{code:r.status==413?'quota_or_state':r.status});return r}
+async function api(caminho,op={}){const corta=new AbortController,rel=setTimeout(()=>corta.abort(),30000);let r;try{r=await fetch(U+caminho,{...op,cache:'no-store',signal:corta.signal,headers:{apikey:K,Authorization:'Bearer '+await token(),...op.headers}})}finally{clearTimeout(rel)}if(!r.ok)throw Object.assign(new Error('nuvem '+r.status),{code:r.status==413?'quota_or_state':r.status});return r}
 const q=encodeURIComponent;
 const db={collection:()=>({doc:id=>({
 get:async()=>{const l=await(await api(`/rest/v1/docs?select=data&id=eq.${q(id)}`)).json();return{exists:!!l.length,data:()=>l[0]?.data}},
@@ -22,7 +22,7 @@ for(let img of op.images||[]){img=await reduzir(img);contents[contents.length-1]
 const h={apikey:K,'Content-Type':'application/json','x-aparelho':aparelho};if(ses){try{h.Authorization='Bearer '+await token()}catch(e){}}
 const corta=new AbortController;let relogio;const vivo=()=>{clearTimeout(relogio);relogio=setTimeout(()=>corta.abort(),45000)};vivo();
 try{const r=await fetch(U+'/functions/v1/hyper-endpoint',{method:'POST',headers:h,body:JSON.stringify({contents}),signal:corta.signal,cache:'no-store'});
-if(!r.ok)throw falha(r.status==429?'rate_limited':'erro');
+if(!r.ok){let msg='';try{const j=await r.clone().json();msg=j.mensagem||j.erro||j.message||''}catch(e){}throw falha(r.status==429?'rate_limited':r.status==401?'login_necessario':'erro',msg)}
 const leitor=r.body.getReader(),dec=new TextDecoder;let text='';for(;;){const{done,value}=await leitor.read();if(done)break;vivo();text+=dec.decode(value,{stream:true});op.onText?.({text})}
 if(!text.trim())throw falha('erro','vazio');return{text,truncated:false}}finally{clearTimeout(relogio)}};
 sample.limits=async()=>({images:{}});
