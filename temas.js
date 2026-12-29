@@ -27,12 +27,57 @@ const GDANG={v:180,h:90,d:135,d2:45};
 let temas500Pronto=null;const carregarTemas500=()=>{if(window.TEMAS500)return Promise.resolve();if(temas500Pronto)return temas500Pronto;
 temas500Pronto=new Promise(ok=>{const s=document.createElement('script');s.src='temas500.js';s.onload=ok;s.onerror=()=>{temas500Pronto=null;ok()};document.head.append(s)});return temas500Pronto};
 const TIPO_POR_CAT=[['couro','classica','aba-lateral'],['bolso','classica','elastico'],['vidro','bolso','classica'],['caixa','envelope','bolso'],['fichario','aba-lateral','classica'],['elastico','neon','bolso'],['envelope','aba-lateral','vidro'],['bolso','classica','caixa'],['caixa','envelope','bolso'],['vidro','classica','bolso'],['neon','vidro','elastico'],['couro','fichario','envelope'],['caixa','aba-lateral','fichario'],['neon','elastico','classica'],['couro','caixa','envelope'],['classica','vidro','aba-lateral']];
+/* Letras dos temas prontos: escolher um tema de proposito traz a letra da
+   identidade dele (trocar a letra depois, na mao, fica). Pools por categoria
+   do tema, rodando dentro de cada categoria de letra: os 500 temas usam as
+   118 letras (112 novas + 6 de sempre), de 3 a 9 temas por letra.
+   Distribuicao por categoria de letra: Clássicas 55, Modernas 55, Fortes 43,
+   Leves 60, Espaçadas 53, Manuscritas simuladas 70, Máquina e código 56,
+   Decorativas 70, de sempre 38. Ids conferidos contra pers-letras.js. */
+const LETRAS_TEMA={
+"Clássicas":["letra-biblioteca-antiga","letra-carta-de-familia","letra-romance-de-bolso","letra-jornal-da-manha","letra-poesia-serena","letra-cronica-da-cidade","letra-diario-de-bordo","letra-almanaque-velho","letra-soneto-em-papel","letra-historia-do-brasil","letra-fabula-da-vovo","letra-pergaminho-real","letra-leitura-de-domingo","letra-classico-de-bolso"],
+"Modernas":["letra-tela-limpa","letra-aplicativo-novo","letra-mensagem-direta","letra-painel-claro","letra-leitura-rapida","letra-interface-suave","letra-quadro-de-avisos","letra-cartaz-da-escola","letra-nota-no-celular","letra-titulo-de-hoje","letra-recado-curto","letra-pagina-inicial","letra-conversa-boa","letra-resumo-do-dia"],
+"Fortes":["letra-manchete-forte","letra-cartaz-de-rua","letra-time-campeao","letra-grito-de-torcida","letra-peso-pesado","letra-titulo-de-jornal","letra-placa-da-loja","letra-faixa-da-festa","letra-nome-no-muro","letra-chamada-urgente","letra-letreiro-neon","letra-soco-visual","letra-capa-de-revista","letra-anuncio-grande"],
+"Leves":["letra-brisa-da-manha","letra-papel-de-seda","letra-nevoa-leve","letra-respiro-fundo","letra-algodao-doce","letra-veu-de-noiva","letra-amanhecer-calmo","letra-sussurro-bom","letra-pena-ao-vento","letra-luz-da-janela","letra-cha-da-tarde","letra-sonho-leve","letra-mare-baixa","letra-ar-puro"],
+"Espaçadas":["letra-letreiro-de-cinema","letra-placa-de-museu","letra-convite-elegante","letra-nome-da-fachada","letra-cartao-de-visita","letra-selo-de-qualidade","letra-aviso-importante","letra-marca-registrada","letra-titulo-de-galeria","letra-entrada-do-teatro","letra-etiqueta-de-luxo","letra-frase-de-parede","letra-assinatura-chique","letra-codigo-de-barras"],
+"Manuscritas simuladas":["letra-bilhete-na-geladeira","letra-caderno-de-recados","letra-carta-de-amor","letra-recado-da-mae","letra-diario-querido","letra-anotacao-rapida","letra-poema-no-guardanapo","letra-assinatura-do-autor","letra-lista-de-compras","letra-mensagem-no-espelho","letra-rascunho-de-ideia","letra-bilhete-de-aula","letra-carta-antiga","letra-recado-no-quadro"],
+"Máquina e código":["letra-maquina-de-escrever","letra-terminal-verde","letra-codigo-limpo","letra-teletipo-antigo","letra-senha-do-cofre","letra-etiqueta-de-arquivo","letra-relatorio-tecnico","letra-ficha-catalografica","letra-bilhete-impresso","letra-console-de-jogo","letra-carimbo-do-correio","letra-lista-de-precos","letra-recibo-da-loja","letra-tecla-por-tecla"],
+"Decorativas":["letra-circo-na-praca","letra-festa-junina","letra-era-de-ouro","letra-noite-de-gala","letra-conto-de-fadas","letra-reino-encantado","letra-palco-principal","letra-feira-livre","letra-baile-de-mascaras","letra-cartaz-de-cinema-antigo","letra-jardim-secreto","letra-tesouro-pirata","letra-vitrine-de-natal","letra-selo-real"]};
+const POOL_LETRA_TEMA=[ /* por categoria do tema: [categorias de letra, letras de sempre] */
+ [['Clássicas','Manuscritas simuladas','Espaçadas'],['Clássica','Medieval']],
+ [['Manuscritas simuladas','Leves','Clássicas'],['Manuscrita','Fofa']],
+ [['Leves','Espaçadas','Modernas'],['Clássica','Fofa']],
+ [['Decorativas','Fortes','Manuscritas simuladas'],['Fofa','Manuscrita']],
+ [['Modernas','Máquina e código','Máquina e código','Clássicas'],['Máquina','Padrão','Clássica']],
+ [['Fortes','Decorativas','Modernas'],['Fofa','Padrão']],
+ [['Decorativas','Manuscritas simuladas','Clássicas'],['Manuscrita','Clássica']],
+ [['Manuscritas simuladas','Leves','Decorativas'],['Fofa','Manuscrita']],
+ [['Manuscritas simuladas','Decorativas','Leves'],['Fofa','Manuscrita']],
+ [['Leves','Manuscritas simuladas','Espaçadas'],['Fofa','Manuscrita']],
+ [['Fortes','Máquina e código','Espaçadas','Máquina e código'],['Máquina','Medieval']],
+ [['Clássicas','Máquina e código','Máquina e código','Decorativas'],['Clássica','Máquina','Medieval']],
+ [['Modernas','Espaçadas','Máquina e código','Máquina e código'],['Padrão','Clássica','Máquina']],
+ [['Fortes','Modernas','Decorativas'],['Fofa','Medieval']],
+ [['Decorativas','Clássicas','Fortes'],['Medieval','Clássica']],
+ [['Leves','Modernas','Espaçadas'],['Clássica','Manuscrita']]];
+let fontes500=null;
+function fonteDoTema500(i){
+ if(!fontes500){const contCat={},contPos={};
+  fontes500=window.TEMAS500.lista.map(t=>{const ci=t[1],pos=contPos[ci]=(contPos[ci]||0)+1;
+   const[pool,classicas]=POOL_LETRA_TEMA[ci]||POOL_LETRA_TEMA[15];
+   if(pos%13===5)return classicas[Math.floor(pos/13)%classicas.length];
+   const cat=pool[pos%pool.length],k=contCat[cat]=(contCat[cat]||0)+1;
+   return LETRAS_TEMA[cat][(k-1)%LETRAS_TEMA[cat].length]})}
+ return fontes500[i]}
+const TODAS_LETRAS_TEMA=[...Object.values(LETRAS_TEMA).flat(),'Padrão','Fofa','Manuscrita','Clássica','Máquina','Medieval'];
+const fonteTemaAntigo=(n,t,i)=>t.fonte||TODAS_LETRAS_TEMA[[...n].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,i)%TODAS_LETRAS_TEMA.length];
 const tema500Item=(t,i)=>{const[n,ci,g1,gm,g2,dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta]=t;const pastaTipo=(TIPO_POR_CAT[ci]||['classica'])[i%3];
-return{n,cat:window.TEMAS500.cats[ci],fundo:`linear-gradient(${GDANG[dir]||135}deg,${g1},${gm},${g2})`,fig:emblema||((pat||'').startsWith('f-')?pat.slice(2):''),on:ap.temaNome==n,
-f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}const fonteAtual=ap.fonte;
-Object.assign(ap,limpo,{g:[g1,g2],gm,gd:dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta,temaNome:n,pastaTema:1,pastaTipo});ap.fonte=fonteAtual}}};
-const ABAS={Temas:()=>window.TEMAS500?window.TEMAS500.lista.map(tema500Item):Object.entries(TEMAS).map(([n,t],i)=>({n,fundo:`linear-gradient(135deg,${t.g})`,fig:(t.emblema||(t.pat||'').slice(2)),on:ap.temaNome==n,f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}const fonteAtual=ap.fonte;Object.assign(ap,limpo,t,{temaNome:n,pastaTema:1});ap.fonte=fonteAtual}})),
-Fundos:()=>[['Sem desenho','nada'],...Object.keys(geo).map(k=>[k,'g-'+k]),...figs.map(k=>[nm(k),'f-'+k])].map(([n,v])=>({n,fundo:PAD[v]||'none',texto:v=='nada'?'—':'',on:ap.pat==v,f:()=>ap.pat=v})),
+const fonte=fonteDoTema500(i);
+return{n,cat:window.TEMAS500.cats[ci],fonte,fundo:`linear-gradient(${GDANG[dir]||135}deg,${g1},${gm},${g2})`,fig:emblema||((pat||'').startsWith('f-')?pat.slice(2):''),on:ap.temaNome==n,
+f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}
+Object.assign(ap,limpo,{g:[g1,g2],gm,gd:dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta:ap.pauta||'',pautaManual:ap.pautaManual||0,temaNome:n,pastaTema:1,pastaTipo,fonte}) /* tema nao troca a pauta da folha */}}};
+const ABAS={Temas:()=>window.TEMAS500?window.TEMAS500.lista.map(tema500Item):Object.entries(TEMAS).map(([n,t],i)=>({n,fonte:fonteTemaAntigo(n,t,i),fundo:`linear-gradient(135deg,${t.g})`,fig:(t.emblema||(t.pat||'').slice(2)),on:ap.temaNome==n,f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}Object.assign(ap,limpo,t,{pauta:ap.pauta||'',pautaManual:ap.pautaManual||0,temaNome:n,pastaTema:1,fonte:fonteTemaAntigo(n,t,i)})}})),
+Fundos:()=>[['Sem desenho','nada'],['Cruzes','cruzes'],['Eucaristia','eucaristia'],['Templários','templários'],['São Bento','são bento'],['Violões','violões'],['Bolinhas','bolinhas'],['Grade','grade'],['Estrelas','estrelas'],['Corações','corações'],['Ondas','ondas'],['Folhas','folhas'],...Object.keys(geo).map(k=>[k,'g-'+k]),...figs.map(k=>[nm(k),'f-'+k])].map(([n,v])=>({n,fundo:PAD[v]||'none',texto:v=='nada'?'—':'',on:ap.pat==v,f:()=>ap.pat=v})),
 'Cenários':()=>[['Nenhum',''],...Object.keys(CENAS).map(k=>[k,k])].map(([n,v])=>({n,fundo:CENAS[v]||'none',texto:v?'':'—',capa:1,pos:'center bottom',on:(ap.cena||'')==v,f:()=>ap.cena=v})),
 Efeitos:()=>[{n:'Nenhum',texto:'—',on:!ap.efeito,f:()=>ap.efeito=''},...EF.flatMap(k=>Object.entries(MOV).map(([m,r])=>({n:nm(k)+' · '+r,fig:k,on:ap.efeito==k+':'+m,f:()=>ap.efeito=k+':'+m})))],
 Emblemas:()=>[['Nenhum',''],...figs.map(k=>[nm(k),k])].map(([n,v])=>({n,fig:v,texto:v?'':'—',on:(ap.emblema||'')==v,f:()=>ap.emblema=v}))};
@@ -41,11 +86,12 @@ function mostrar(){const gg0=$('gg'),rolY=gg0?gg0.scrollTop:0;$('gabas').replace
 const semAcento=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const q=semAcento($('gq').value),todos=ABAS[aba](),cats=[...new Set(todos.map(i=>i.cat).filter(Boolean))];
 $('gcats').replaceChildren(...(cats.length>1?['',...cats].map(c=>btn(c||'Todas',()=>{catSel=c;limite=36;mostrar()},catSel==c?'on':'')):[]));
 const L2=todos.filter(i=>(!catSel||i.cat==catSel)&&semAcento(i.n+' '+(i.cat||'')).includes(q));
-$('gn').textContent=L2.length+' opções'+(L2.length>limite?' · mostrando '+limite:'');
-const itens=L2.slice(0,limite).map(i=>{const b=btn('',()=>{i.f();aplicar();mostrar()},'gc'+(i.on?' sel':'')),v=document.createElement('span'),t=document.createElement('small');
+$('gn').textContent=L2.length?(L2.length+(L2.length==1?' opção':' opções')+(L2.length>limite?' · mostrando '+limite:'')):'Nada encontrado com esse nome.';
+const itens=L2.slice(0,limite).map(i=>{const b=btn('',()=>{i.f();if(aba!='Temas')ap.temaNome='';aplicar();mostrar()},'gc'+(i.on?' sel':'')),v=document.createElement('span'),t=document.createElement('small');
 if(i.fundo){v.style.background=i.fundo;if(i.capa||i.tam)v.style.backgroundSize=i.tam||'cover';if(i.pos)v.style.backgroundPosition=i.pos}
 if(['Capas','Efeito de capa','Molduras','Fundos','Cenários'].includes(aba))v.style.backgroundColor='color-mix(in srgb,var(--g1) 45%,#1e293b)';
 if(aba=='Pautas')v.style.backgroundColor='#fff';
+if(['Emblemas','Adesivos','Efeitos'].includes(aba)&&(i.fig||i.svg))v.style.backgroundColor='color-mix(in srgb,var(--g1) 30%,#64748b)';
 if(aba=='Título'){v.style.display='block';v.style.textAlign='center';v.style.lineHeight='58px';v.style.overflow='hidden'}if(i.fig&&FIG[i.fig])v.innerHTML=figura(i.fig);if(i.svg)v.innerHTML=i.svg;
 if(i.texto){v.textContent=i.texto;v.style.fontSize='22px';if(i.estilo)for(const[k,val]of Object.entries(i.estilo))v.style.setProperty(k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),val)}
 if(i.css&&['Molduras','Fitas','Efeito de capa'].includes(aba))v.style.cssText+=';'+i.css;

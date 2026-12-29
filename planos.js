@@ -63,6 +63,8 @@ function avisoVencimento(){const fim=estado.estado==='teste'?estado.testeFim:est
  document.body.append(d);d.showModal();
  d.querySelector('#pl-ok2').onclick=()=>{d.close();d.remove()};
  d.querySelector('#pl-ver2').onclick=()=>{d.close();d.remove();abrir()}}
-carregar().catch(()=>{}).then(()=>{const alvo=document.getElementById('troca');if(alvo){const b=document.createElement('button');
- b.textContent='Planos';b.onclick=async()=>{await carregar().catch(()=>{});abrir()};alvo.parentElement.append(b)}avisoVencimento()});
+carregar().catch(()=>{}).then(()=>{const por=()=>{const alvo=document.getElementById('troca');if(!alvo)return false;
+  if(!document.getElementById('pl-abrir')){const b=document.createElement('button');b.id='pl-abrir';
+  b.textContent='Planos';b.onclick=async()=>{await carregar().catch(()=>{});abrir()};alvo.parentElement.append(b)}return true};
+ if(!por())document.addEventListener('DOMContentLoaded',por);avisoVencimento()});
 })();

@@ -20,7 +20,7 @@ let cartoes=[];
 async function lerCartoes(){cartoes=await get(CH())||[]}
 const devidos=()=>cartoes.filter(c=>c.due<=Date.now());
 function cartaHome(icone,titulo,sub,f){const b=btn('',f,'atl'),t=document.createElement('span'),s=document.createElement('small'),n=document.createElement('b');n.textContent=titulo;s.textContent=sub;t.append(n,s);b.innerHTML=ic(icone);b.append(t);return b}
-function pintarAtalhos(){const u=ap.ult?.[PERF()],n=u&&tree.find(t=>t.id==u.id),d=devidos().length;
+function pintarAtalhos(){const u=ap.ult?.[PERF()],n=u&&tree.find(t=>t.id==u.id&&!path(t.id).some(y=>y.lixo)),d=devidos().length;
 atalhos.replaceChildren(cartaHome('cad','Continuar',n?n.name+' · pág. '+(u.pi+1):'Nenhum caderno ainda',async()=>{if(!n)return;cur=n.p;await open(n);if(note?.pages[u.pi])ir(u.pi)}),cartaHome('cart','Revisar',d?d+(d>1?' cartões hoje':' cartão hoje'):cartoes.length?'Em dia':'Criar cartões',revisar))}
 const render0=render;render=()=>{render0();pintarAtalhos();avatar()};
 const perfil0=carregarPerfil;carregarPerfil=async id=>{await perfil0(id);conta=alvo;await lerCartoes();render();pull('cards'+(id?'.'+id:'')).then(async()=>{if(pid===id){await lerCartoes();render()}}).catch(()=>{});lembreteBackup()};
@@ -34,7 +34,7 @@ const marcar=ok=>{if(ok){c.n=c.n+1;c.due=Date.now()+[1,1,3,7,14,30,60][Math.min(
 rv.replaceChildren(tit('Faltam '+fila.length),btn(virado?c.r:c.p,()=>{virado=!virado;ver()},'flash'),virado?linha(btn('Errei',()=>marcar(false)),btn('Acertei',()=>marcar(true),'pri')):linha(btn('Fechar',()=>rv.close()),btn('Ver resposta',()=>{virado=true;ver()},'pri')),btn('Excluir este cartão',()=>{cartoes=cartoes.filter(k=>k!==c);fila.shift();put(CH(),cartoes);pintarAtalhos();ver()},'op'))};
 ver();rv.showModal()}
 function listarCartoes(){const busca=document.createElement('input');busca.placeholder='Buscar cartão';busca.setAttribute('aria-label','Buscar cartão');const lista=document.createElement('div');
-const pintar=()=>{const q=busca.value.toLowerCase();lista.replaceChildren(...cartoes.filter(c=>!q||c.p.toLowerCase().includes(q)||c.r.toLowerCase().includes(q)).map(c=>{const d=document.createElement('div');d.className='par';const t=document.createElement('span');t.textContent=c.p+' — '+c.r;d.append(t,btn('Editar',async()=>{const p=await ask('Pergunta',{value:c.p});if(p===null)return;const r=await ask('Resposta',{value:c.r});if(r===null)return;c.p=p;c.r=r;put(CH(),cartoes);pintarAtalhos();pintar()}),btn('Excluir',async()=>{if(!await ask('Excluir este cartão?',{yes:'Excluir'}))return;cartoes=cartoes.filter(k=>k!==c);put(CH(),cartoes);pintarAtalhos();pintar()}));return d}));if(!lista.children.length)lista.textContent='Nenhum cartão encontrado.'};
+const pintar=()=>{h.textContent='Todos os cartões ('+cartoes.length+')';const q=busca.value.toLowerCase();lista.replaceChildren(...cartoes.filter(c=>!q||c.p.toLowerCase().includes(q)||c.r.toLowerCase().includes(q)).map(c=>{const d=document.createElement('div');d.className='par';const t=document.createElement('span');t.textContent=c.p+' — '+c.r;d.append(t,btn('Editar',async()=>{const p=await ask('Pergunta',{value:c.p});if(p===null)return;const r=await ask('Resposta',{value:c.r});if(r===null)return;c.p=p;c.r=r;put(CH(),cartoes);pintarAtalhos();pintar()}),btn('Excluir',async()=>{if(!await ask('Excluir este cartão?',{yes:'Excluir'}))return;cartoes=cartoes.filter(k=>k!==c);put(CH(),cartoes);pintarAtalhos();pintar()}));return d}));if(!lista.children.length)lista.textContent='Nenhum cartão encontrado.'};
 busca.oninput=pintar;const h=document.createElement('h3');h.textContent='Todos os cartões ('+cartoes.length+')';
 rv.replaceChildren(h,busca,lista,btn('Voltar',()=>revisar()));pintar()}
 /* backup */
@@ -50,7 +50,7 @@ for(const[k,v]of Object.entries(b.arq)){if(k.startsWith('pdf:'))lput(k,await(awa
 const ids={};for(const t of b.tree)ids[t.id]=!tree.some(a=>a.id==t.id)&&await get('n:'+t.id)?uid():t.id;
 for(const t of b.tree){const n=b.notas[t.id],novo={...t,id:ids[t.id],p:t.p?ids[t.p]||t.p:null};if(n){if(n.pdf)delete n.pdf.parts;put('n:'+novo.id,n)}tree=[...tree.filter(a=>a.id!=novo.id),novo]}
 saveTree();for(const c of b.cartoes||[])if(!cartoes.some(a=>a.p==c.p))cartoes.push(c);put(CH(),cartoes);
-if(b.aparencia){try{localStorage.setItem('mc',JSON.stringify(b.aparencia));Object.assign(ap,b.aparencia);aplicar()}catch(e){}}
+if(b.aparencia){try{localStorage.setItem('mc',JSON.stringify(b.aparencia));Object.assign(ap,b.aparencia);if(!('pautaPadraoV' in b.aparencia)){ap.pautaManual=ap.pauta&&!ap.temaNome?1:0;ap.pautaPadraoV=1}aplicar()}catch(e){}}
 if(b.chat){hist=b.chat;put('chat'+suf(),hist)}if(b.fundo){lput('fundo'+suf(),b.fundo);fundoImg=b.fundo;enfeitar()}
 render();warn('Backup restaurado.')}catch(e){warn('Este arquivo não é um backup válido do Meu Caderno.')}}
 const inBk=document.createElement('input');inBk.type='file';inBk.accept='.json,application/json';inBk.hidden=true;inBk.id='fbk';document.body.append(inBk);inBk.onchange=()=>{const f=inBk.files[0];inBk.value='';if(f)restaurar(f)};
@@ -62,16 +62,16 @@ const lixDlg=document.createElement('dialog');lixDlg.id='lixeira';document.body.
 const lixBtn=btn('Lixeira',()=>{const itens=tree.filter(t=>t.lixo);const h=document.createElement('h3');h.textContent='Lixeira';
 const info=document.createElement('p');info.textContent=itens.length?'Itens aqui são apagados de vez depois de 30 dias.':'A lixeira está vazia.';
 lixDlg.replaceChildren(h,info,...itens.map(n=>{const d=document.createElement('div');d.className='par';const t=document.createElement('span');const dias=Math.max(0,30-Math.floor((Date.now()-n.lixo)/864e5));t.textContent=n.name+' ('+dias+' dia(s) restantes)';
-d.append(t,btn('Restaurar',()=>{delete n.lixo;saveTree();render();lixDlg.close();warn('“'+n.name+'” restaurado.')}),btn('Excluir de vez',async()=>{if(!await ask('Excluir “'+n.name+'” de vez? Não dá para desfazer.',{yes:'Excluir de vez'}))return;const gone=tree.filter(x=>path(x.id).includes(n));gone.forEach(x=>x.t=='n'&&limpar(x.id));tree=tree.filter(x=>!gone.includes(x));saveTree();render();lixDlg.close()}));return d}),btn('Fechar',()=>lixDlg.close()));lixDlg.showModal()});
+d.append(t,btn('Restaurar',()=>{path(n.id).forEach(y=>delete y.lixo);saveTree();render();lixDlg.close();warn('“'+n.name+'” restaurado.')}),btn('Excluir de vez',async()=>{if(!await ask('Excluir “'+n.name+'”'+(n.t=='f'?' e tudo o que está dentro':'')+' de vez? Não dá para desfazer.',{yes:'Excluir de vez'}))return;const gone=tree.filter(x=>path(x.id).includes(n));gone.forEach(x=>x.t=='n'&&limpar(x.id));tree=tree.filter(x=>!gone.includes(x));saveTree();render();lixDlg.close()}));return d}),btn('Fechar',()=>lixDlg.close()));lixDlg.showModal()});
 lixBtn.id='lixbtn';$('ctg').append(lixBtn);
 /* avisos somem sozinhos e não bloqueiam toques */
 let someAviso;new MutationObserver(()=>{clearTimeout(someAviso);const t=$('aviso').textContent;if(t&&!t.endsWith('…'))someAviso=setTimeout(()=>warn(''),4500)}).observe($('aviso'),{childList:true,characterData:true,subtree:true});
 $('aviso').style.pointerEvents='none';
 /* quantidade de linhas pronta */
 const qtd=document.createElement('div');qtd.id='qtd';
-const linhasAtuais=()=>Math.ceil(PH/(P().gap||(P().paper=='caligrafia'?72:32))-.001)-1;
+const linhasAtuais=()=>Math.ceil(PH/gapDe(P())-.001)-1;
 const marcaQtd=()=>{if(note)[...qtd.children].forEach(b=>b.classList.toggle('on',+b.dataset.n==linhasAtuais()))};
-for(const n of[15,20,30,45,60]){const b=btn(String(n),()=>{P().gap=PH/(n+1);if(P().paper=='liso')P().paper=$('paper').value='pautado';save();$('dens').value=99-P().gap;draw();atualiza();marcaQtd()});b.dataset.n=n;b.ariaLabel=n+' linhas';qtd.append(b)}
+for(const n of[15,20,30,45,60]){const b=btn(String(n),()=>{P().gap=PH/(n+1);P().pautaLivre=1;P().pautaLivreSeq=ap.pautaSeq||0;if(P().paper=='liso')P().paper=$('paper').value='pautado';save();$('dens').value=99-P().gap;draw();atualiza();marcaQtd()});b.dataset.n=n;b.ariaLabel=n+' linhas';qtd.append(b)}
 const rotQtd=document.createElement('h3');rotQtd.textContent='Linhas por folha';$('dens').before(rotQtd,qtd);
 new MutationObserver(marcaQtd).observe($('fo'),{attributes:true,attributeFilter:['open']});['click','input'].forEach(e=>$('fo').addEventListener(e,()=>setTimeout(marcaQtd)));
 const estiloQtd=document.createElement('style');estiloQtd.textContent='#qtd{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}#qtd button{padding:0;min-width:0}';document.head.append(estiloQtd);

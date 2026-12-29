@@ -356,8 +356,12 @@ const PERS_ADESIVOS = ADES.map(([id, nome, categoria, svg]) =>
               parametros para o canvas da folha (a pauta de verdade
               e desenhada no canvas, ver integracao.md).
    ================================================================ */
+/* Aspas simples + %27: com url("...") a aspa dupla fechava o atributo
+   style="..." das miniaturas e 33 capas + 3 fitas ficavam em branco
+   no dialogo da pasta (print 29/12). Assim o css vale em qualquer
+   contexto: atributo, cssText ou folha de estilos. */
 const tile = (inner, tamanho, vb = 24) =>
-  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${vb} ${vb}'>${inner}</svg>`)}") 0 0/${tamanho}px ${tamanho}px`;
+  `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${vb} ${vb}'>${inner}</svg>`).replace(/'/g, '%27')}') 0 0/${tamanho}px ${tamanho}px`;
 const MOTIVOS_CAPA = {
   estrela: c => `<path d='M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.4 2.9 1.2-5.9L3.4 9.3l6-.7z' fill='${c}'/>`,
   coracao: c => `<path d='M12 20C5 15 3.5 10 6.5 7.5 8.7 5.7 12 7 12 9.6 12 7 15.3 5.7 17.5 7.5 20.5 10 19 15 12 20z' fill='${c}'/>`,
@@ -418,11 +422,11 @@ const CAPAS = [
   ['ancoras-grade', 'Âncoras em grade', capaMotivo('ancora', 34, 'grade')],
   ['chaves-diagonal', 'Chaves na diagonal', capaMotivo('chave', 32, 'diagonal')],
   ['listras-finas-verticais', 'Listras finas verticais', 'repeating-linear-gradient(90deg,#ffffff30 0 3px,transparent 3px 11px)'],
-  ['listras-largas-horizontais', 'Listras largas horizontais', 'repeating-linear-gradient(0deg,#ffffff24 0 12px,transparent 12px 26px)'],
+  ['listras-largas-horizontais', 'Listras largas horizontais', 'repeating-linear-gradient(0deg,#ffffff40 0 12px,transparent 12px 26px)'],
   ['listras-duplas-diagonal', 'Listras duplas na diagonal', 'repeating-linear-gradient(45deg,#ffffff2e 0 5px,transparent 5px 10px,#ffffff18 10px 13px,transparent 13px 24px)'],
   ['faixas-arco-iris', 'Faixas coloridas', 'linear-gradient(180deg,#f43f5e66 0 16%,#f59e0b66 16% 33%,#facc1566 33% 50%,#22c55e66 50% 66%,#38bdf866 66% 83%,#a78bfa66 83%)'],
   ['raios-de-sol', 'Raios de sol', 'repeating-conic-gradient(from -90deg at 50% 30%,#ffffff30 0 10deg,transparent 10deg 24deg)'],
-  ['xadrez-grande', 'Xadrez grande', 'repeating-linear-gradient(0deg,#ffffff26 0 18px,transparent 18px 36px),repeating-linear-gradient(90deg,#ffffff26 0 18px,transparent 18px 36px)'],
+  ['xadrez-grande', 'Xadrez grande', 'repeating-linear-gradient(0deg,#ffffff42 0 18px,transparent 18px 36px),repeating-linear-gradient(90deg,#ffffff42 0 18px,transparent 18px 36px)'],
   ['bolas-grandes', 'Bolas grandes', 'radial-gradient(#ffffff4d 30%,transparent 33%) 0 0/34px 34px'],
   ['grade-caderno', 'Grade de caderno', 'repeating-linear-gradient(0deg,#ffffff2b 0 1.5px,transparent 1.5px 18px),repeating-linear-gradient(90deg,#ffffff2b 0 1.5px,transparent 1.5px 18px)'],
   ['confete', 'Confete', tile("<path d='M4 6l6 2' stroke='#f9a8d4' stroke-width='3'/><path d='M15 14l5 4' stroke='#7dd3fc' stroke-width='3'/><circle cx='18' cy='6' r='2.6' fill='#fde047'/><circle cx='7' cy='18' r='2.6' fill='#86efac'/>", 44)],
@@ -513,12 +517,12 @@ const PAUTAS = [
   ['caligrafia-larga', 'Caligrafia larga', linha(46, '#7f9fbd88'), { tipo: 'caligrafia', espaco: 64, cor: '#7f9fbd' }],
   ['pauta-dupla', 'Pauta dupla', 'repeating-linear-gradient(0deg,transparent 0 16px,#7f9fbd88 16px 17px,transparent 17px 24px,#7f9fbd88 24px 25px,transparent 25px 44px)', { tipo: 'pauta-dupla', espaco: 44, cor: '#7f9fbd' }],
   ['musical', 'Pauta musical', 'repeating-linear-gradient(0deg,#33415588 0 1.5px,transparent 1.5px 9px,#33415588 9px 10.5px,transparent 10.5px 18px,#33415588 18px 19.5px,transparent 19.5px 27px,#33415588 27px 28.5px,transparent 28.5px 36px,#33415588 36px 37.5px,transparent 37.5px 58px)', { tipo: 'musical', espaco: 58, cor: '#334155' }],
-  ['isometrica', 'Grade isométrica', 'repeating-linear-gradient(30deg,#7f9fbd66 0 1.5px,transparent 1.5px 22px),repeating-linear-gradient(150deg,#7f9fbd66 0 1.5px,transparent 1.5px 22px),repeating-linear-gradient(90deg,#7f9fbd66 0 1.5px,transparent 1.5px 22px)', { tipo: 'isometrica', espaco: 26, cor: '#7f9fbd' }],
+  ['isometrica', 'Grade isométrica', 'repeating-linear-gradient(30deg,#7f9fbd99 0 1.5px,transparent 1.5px 22px),repeating-linear-gradient(150deg,#7f9fbd99 0 1.5px,transparent 1.5px 22px),repeating-linear-gradient(90deg,#7f9fbd99 0 1.5px,transparent 1.5px 22px)', { tipo: 'isometrica', espaco: 26, cor: '#7f9fbd' }],
   ['hexagonal', 'Grade hexagonal', tile("<path d='M12 2l9 5v10l-9 5-9-5V7z' fill='none' stroke='#7f9fbd99' stroke-width='1.6'/>", 30), { tipo: 'hexagonal', espaco: 30, cor: '#7f9fbd' }],
   ['linhas-numeradas', 'Linhas com margem numerável', linha(24, '#94a3b888') + ',linear-gradient(90deg,#f1f5f9 0 30px,transparent 30px)', { tipo: 'pautado', espaco: 34, cor: '#94a3b8', margem: '#cbd5e1' }],
   ['quad-margem', 'Quadriculado com margem', linha(22, '#7f9fbd77') + ',' + linha(22, '#7f9fbd77').replace('0deg', '90deg') + ',linear-gradient(90deg,transparent 34px,#f43f5e99 34px 36px,transparent 36px)', { tipo: 'quad', espaco: 32, cor: '#7f9fbd', margem: '#f43f5e' }],
   ['pontos-margem', 'Pontilhado com margem', 'radial-gradient(#64748b99 1.6px,transparent 1.8px) 0 0/22px 22px,linear-gradient(90deg,transparent 34px,#f43f5e99 34px 36px,transparent 36px)', { tipo: 'pontos', espaco: 30, cor: '#64748b', margem: '#f43f5e' }],
-  ['pautado-suave', 'Pautado bem suave', linha(24, '#cbd5e1aa'), { tipo: 'pautado', espaco: 34, cor: '#cbd5e1' }],
+  ['pautado-suave', 'Pautado bem suave', linha(24, '#94a3b8b3'), { tipo: 'pautado', espaco: 34, cor: '#cbd5e1' }],
 ];
 /* bordas neon: espectro completo organizado por familia (28/12 20h29) */
 const MOLDURAS_NEON = [
@@ -593,7 +597,49 @@ const PERS_EXTRAS = [
 /* ---------- ajuda para integrar (opcional, sem efeito colateral) ---------- */
 const porId = id => PERS_EMBLEMAS.find(e => e.id === id) ||
   PERS_ADESIVOS.find(e => e.id === id) || PERS_EXTRAS.find(e => e.id === id) || null;
+/* Base da miniatura escolhida pelo contraste real do desenho: extrai as
+   cores (hex/rgba, com alfa) do css/svg da opcao, mistura cada uma sobre
+   a base candidata e fica com a base (escura ou clara) de maior
+   contraste. Desenho branco/claro ganha base escura; desenho escuro
+   (montanhas, sombra, hashtag...) ganha base clara. Sem cor no desenho
+   (so forma, ex.: cantos redondos) cai na base escura. */
+function baseContraste(txt) {
+  const dec = String(txt || '').replace(/%23/g, '#');
+  const cores = [];
+  for (const m of dec.matchAll(/#([0-9a-f]{3,8})\b/gi)) {
+    let h = m[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map(c => c + c).join('');
+    if (h.length === 6 || h.length === 8)
+      cores.push([parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16),
+        parseInt(h.slice(4, 6), 16), h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1]);
+  }
+  for (const m of dec.matchAll(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,/]\s*([\d.]+)%?)?\)/gi))
+    cores.push([+m[1], +m[2], +m[3], m[4] === undefined ? 1 : Math.min(1, +m[4] > 1 ? +m[4] / 100 : +m[4])]);
+  const lum = ([r, g, b]) => {
+    const f = c => { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b);
+  };
+  const contraste = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+    return (x + .05) / (y + .05);
+  };
+  const bases = [
+    { base: '#1e293b', rgb: [30, 41, 59], grad: 'linear-gradient(150deg,#475569,#1e293b)', fg: '#f8fafc' },
+    { base: '#f1f5f9', rgb: [241, 245, 249], grad: 'linear-gradient(150deg,#f8fafc,#cbd5e1)', fg: '#1e293b' },
+  ];
+  for (const b of bases) {
+    b.contraste = 0;
+    for (const c of cores) {
+      if (c[3] <= .03) continue;
+      const mix = c.slice(0, 3).map((v, i) => v * c[3] + b.rgb[i] * (1 - c[3]));
+      b.contraste = Math.max(b.contraste, contraste(mix, b.rgb));
+    }
+  }
+  const escolhida = bases[1].contraste > bases[0].contraste ? bases[1] : bases[0];
+  return { base: escolhida.base, grad: escolhida.grad, fg: escolhida.fg, contraste: escolhida.contraste };
+}
 const PERS = {
+  baseContraste,
   /* svg completo, igual ao figura(k) do preview */
   figura(id) { const it = porId(id); return it && it.svg ? `<svg class="fig" viewBox="0 0 100 100" aria-hidden="true">${it.svg}</svg>` : ''; },
   /* registra emblemas e adesivos num objeto FIG existente */

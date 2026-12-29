@@ -20,11 +20,26 @@ const falha=(code,msg)=>Object.assign(new Error(msg||code),{code});
 const sample=async(entrada,op={})=>{const contents=(typeof entrada=='string'?[{role:'user',content:entrada}]:entrada).map(m=>({role:m.role=='assistant'?'model':'user',parts:[{text:String(m.content).slice(0,6000)}]}));
 for(let img of op.images||[]){img=await reduzir(img);contents[contents.length-1].parts.push({inline_data:{mime_type:img.type||'image/jpeg',data:await b64(img)}})}
 const h={apikey:K,'Content-Type':'application/json','x-aparelho':aparelho};if(ses){try{h.Authorization='Bearer '+await token()}catch(e){}}
-const corta=new AbortController;let relogio;const vivo=()=>{clearTimeout(relogio);relogio=setTimeout(()=>corta.abort(),45000)};vivo();
-try{const r=await fetch(U+'/functions/v1/hyper-endpoint',{method:'POST',headers:h,body:JSON.stringify({contents}),signal:corta.signal,cache:'no-store'});
-if(!r.ok){let msg='';try{const j=await r.clone().json();msg=j.mensagem||j.erro||j.message||''}catch(e){}throw falha(r.status==429?'rate_limited':r.status==401?'login_necessario':'erro',msg)}
-const leitor=r.body.getReader(),dec=new TextDecoder;let text='';for(;;){const{done,value}=await leitor.read();if(done)break;vivo();text+=dec.decode(value,{stream:true});op.onText?.({text})}
-if(!text.trim())throw falha('erro','vazio');return{text,truncated:false}}finally{clearTimeout(relogio)}};
+const corta=new AbortController;let relogio,parouPor='';
+const vivo=()=>{clearTimeout(relogio);relogio=setTimeout(()=>{parouPor='tempo';corta.abort()},45000)};vivo();
+const teto=setTimeout(()=>{parouPor='tempo';corta.abort()},120000);
+const externo=()=>{parouPor='usuario';corta.abort()};
+if(op.signal){if(op.signal.aborted)externo();else op.signal.addEventListener('abort',externo,{once:true})}
+let text='';
+try{let r;
+try{r=await fetch(U+'/functions/v1/hyper-endpoint',{method:'POST',headers:h,body:JSON.stringify({contents}),signal:corta.signal,cache:'no-store'})}
+catch(e){throw falha(parouPor=='usuario'?'cancelado':parouPor=='tempo'?'tempo_esgotado':'sem_conexao')}
+if(!r.ok){let msg='';try{const j=await r.clone().json();msg=j.mensagem||j.erro||j.message||''}catch(e){}
+ throw falha(r.status==429?'rate_limited':r.status==401?'login_necessario':'erro_servidor',msg)}
+if(!r.body)throw falha('resposta_vazia');
+const leitor=r.body.getReader(),dec=new TextDecoder;
+try{for(;;){const{done,value}=await leitor.read();if(done)break;vivo();text+=dec.decode(value,{stream:true});op.onText?.({text})}
+ text+=dec.decode();if(text)op.onText?.({text})}
+catch(e){if(text.trim()&&parouPor!='usuario')throw Object.assign(falha('resposta_cortada'),{parcial:text});
+ throw falha(parouPor=='usuario'?'cancelado':parouPor=='tempo'?'tempo_esgotado':'sem_conexao')}
+if(!text.trim())throw falha('resposta_vazia');
+return{text,truncated:false}}
+finally{clearTimeout(relogio);clearTimeout(teto);if(op.signal)op.signal.removeEventListener('abort',externo)}};
 sample.limits=async()=>({images:{}});
 window.claude={use:async n=>n=='downloads'?downloads:n=='sample'?sample:!ses?null:n=='db'?db:n=='user'?{id:async()=>ses.id}:n=='assets'?assets:null};
 addEventListener('DOMContentLoaded',()=>{
