@@ -2,11 +2,11 @@
    pers-emblemas.js, ~114 KB) so carregam ao abrir a galeria ou se a pessoa
    ja estiver usando algo novo; a abertura do app nao paga esse peso. */
 (()=>{let pronto=null,carregado=false,abasProntas=false;
-const precisa=()=>{const a=typeof ap!=='undefined'?ap:{};return /^letra-/.test(a.fonte||'')||/^pers:/.test(a.efeito||'')||a.efeitoTitulo||a.efeitoCapa||/^(em|cp|mo|fi|pa)-/.test(a.emblema||'')||/^(cp|mo|fi|pa)-/.test(a.capa||'')||a.moldura||a.fita||a.pauta||(a.ades||[]).some(x=>/^ad-/.test(x.e||''))};
+const precisa=()=>{const a=typeof ap!=='undefined'?ap:{};if(a.pastaTema)return true;try{if(typeof tree!=='undefined'&&tree.some(n=>n.pers&&n.pers.manual))return true}catch(e){}return /^letra-/.test(a.fonte||'')||/^pers:/.test(a.efeito||'')||a.efeitoTitulo||a.efeitoCapa||/^(em|cp|mo|fi|pa)-/.test(a.emblema||'')||/^(cp|mo|fi|pa)-/.test(a.capa||'')||a.moldura||a.fita||a.pauta||(a.ades||[]).some(x=>/^ad-/.test(x.e||''))};
 const estilo=document.createElement('style');estilo.id='pers-estilo';
 estilo.textContent='#gcats{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px}#gcats button{flex:none}#gmais{grid-column:1/-1;padding:12px}';
 document.head.append(estilo);
-for(const k of['efeitoTitulo','efeitoCapa','moldura','fita','pauta','temaNome'])if(typeof chaves!=='undefined'&&!chaves.includes(k))chaves.push(k);
+for(const k of['efeitoTitulo','efeitoCapa','moldura','fita','pauta','temaNome','pastaTema','pastaTipo'])if(typeof chaves!=='undefined'&&!chaves.includes(k))chaves.push(k);
 /* a escolha de letra mora na galeria (118 opcoes nao cabem numa faixa) */
 [...document.querySelectorAll('#tm h3')].forEach(h=>{if(h.textContent=='Letra'){h.hidden=true;if(h.nextElementSibling)h.nextElementSibling.hidden=true}});
 let assinatura='';
@@ -89,4 +89,9 @@ async function abrirAba(nome){await carregar();tm.close();abre?.click();const b=
 const sec=document.createElement('div');sec.className='chips';
 for(const nome of['Letras','Adesivos','Capas','Molduras','Fitas','Pautas'])sec.append(btn(nome,()=>abrirAba(nome)));
 const h=document.createElement('h3');h.textContent='Personalização';tm.append(h,sec);
+
+window.__persEstado=()=>carregado;
+/* pastas personalizaveis em arquivo proprio, carregado logo apos a
+   abertura para a cola continuar leve (<14 KB) */
+setTimeout(()=>{const sc=document.createElement('script');sc.src='pastas-pers.js';document.head.append(sc)},0);
 if(precisa())carregar();})();

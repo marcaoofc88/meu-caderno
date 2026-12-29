@@ -21,25 +21,26 @@ const e0=enfeitar;enfeitar=()=>{prepara();e0();depois()};
 /* galeria */
 const tm=$('tm');[...tm.querySelectorAll('h3')].forEach(h=>{if(['Temas prontos','Desenho de fundo','Efeito animado','Emblema no fundo'].includes(h.textContent)){h.hidden=true;h.nextElementSibling.hidden=true}});
 const gal=document.createElement('dialog');gal.id='gal';gal.innerHTML='<div class="gtopo"><h3>Galeria</h3><button id="gx">Fechar</button></div><div id="gabas"></div><input id="gq" placeholder="Buscar"><div id="gcats"></div><p id="gn"></p><div id="gg"></div>';document.body.append(gal);
-const limpo={m:'',emblema:'',capa:'',efeito:'',pat:'',cena:'',veu:55,efeitoTitulo:'',efeitoCapa:'',moldura:'',fita:'',pauta:'',gm:'',gd:'',temaNome:''};
+const limpo={m:'',emblema:'',capa:'',efeito:'',pat:'',cena:'',veu:55,efeitoTitulo:'',efeitoCapa:'',moldura:'',fita:'',pauta:'',gm:'',gd:'',temaNome:'',pastaTema:'',pastaTipo:''};
 const GDANG={v:180,h:90,d:135,d2:45};
 /* 500 temas sob demanda: catalogo so carrega ao abrir a galeria */
 let temas500Pronto=null;const carregarTemas500=()=>{if(window.TEMAS500)return Promise.resolve();if(temas500Pronto)return temas500Pronto;
 temas500Pronto=new Promise(ok=>{const s=document.createElement('script');s.src='temas500.js';s.onload=ok;s.onerror=()=>{temas500Pronto=null;ok()};document.head.append(s)});return temas500Pronto};
-const tema500Item=(t,i)=>{const[n,ci,g1,gm,g2,dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta]=t;
+const TIPO_POR_CAT=[['couro','classica','aba-lateral'],['bolso','classica','elastico'],['vidro','bolso','classica'],['caixa','envelope','bolso'],['fichario','aba-lateral','classica'],['elastico','neon','bolso'],['envelope','aba-lateral','vidro'],['bolso','classica','caixa'],['caixa','envelope','bolso'],['vidro','classica','bolso'],['neon','vidro','elastico'],['couro','fichario','envelope'],['caixa','aba-lateral','fichario'],['neon','elastico','classica'],['couro','caixa','envelope'],['classica','vidro','aba-lateral']];
+const tema500Item=(t,i)=>{const[n,ci,g1,gm,g2,dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta]=t;const pastaTipo=(TIPO_POR_CAT[ci]||['classica'])[i%3];
 return{n,cat:window.TEMAS500.cats[ci],fundo:`linear-gradient(${GDANG[dir]||135}deg,${g1},${gm},${g2})`,fig:emblema||((pat||'').startsWith('f-')?pat.slice(2):''),on:ap.temaNome==n,
 f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}const fonteAtual=ap.fonte;
-Object.assign(ap,limpo,{g:[g1,g2],gm,gd:dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta,temaNome:n});ap.fonte=fonteAtual}}};
-const ABAS={Temas:()=>window.TEMAS500?window.TEMAS500.lista.map(tema500Item):Object.entries(TEMAS).map(([n,t],i)=>({n,fundo:`linear-gradient(135deg,${t.g})`,fig:(t.emblema||(t.pat||'').slice(2)),on:ap.temaNome==n,f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}const fonteAtual=ap.fonte;Object.assign(ap,limpo,t,{temaNome:n});ap.fonte=fonteAtual}})),
+Object.assign(ap,limpo,{g:[g1,g2],gm,gd:dir,m,pat,efeito,cena,emblema,capa,efeitoTitulo,efeitoCapa,moldura,fita,pauta,temaNome:n,pastaTema:1,pastaTipo});ap.fonte=fonteAtual}}};
+const ABAS={Temas:()=>window.TEMAS500?window.TEMAS500.lista.map(tema500Item):Object.entries(TEMAS).map(([n,t],i)=>({n,fundo:`linear-gradient(135deg,${t.g})`,fig:(t.emblema||(t.pat||'').slice(2)),on:ap.temaNome==n,f:()=>{if(window.podeCriar&&!window.podeCriar('temas',i)){window.avisoLimite('temas');return}const fonteAtual=ap.fonte;Object.assign(ap,limpo,t,{temaNome:n,pastaTema:1});ap.fonte=fonteAtual}})),
 Fundos:()=>[['Sem desenho','nada'],...Object.keys(geo).map(k=>[k,'g-'+k]),...figs.map(k=>[nm(k),'f-'+k])].map(([n,v])=>({n,fundo:PAD[v]||'none',texto:v=='nada'?'—':'',on:ap.pat==v,f:()=>ap.pat=v})),
 'Cenários':()=>[['Nenhum',''],...Object.keys(CENAS).map(k=>[k,k])].map(([n,v])=>({n,fundo:CENAS[v]||'none',texto:v?'':'—',capa:1,pos:'center bottom',on:(ap.cena||'')==v,f:()=>ap.cena=v})),
 Efeitos:()=>[{n:'Nenhum',texto:'—',on:!ap.efeito,f:()=>ap.efeito=''},...EF.flatMap(k=>Object.entries(MOV).map(([m,r])=>({n:nm(k)+' · '+r,fig:k,on:ap.efeito==k+':'+m,f:()=>ap.efeito=k+':'+m})))],
 Emblemas:()=>[['Nenhum',''],...figs.map(k=>[nm(k),k])].map(([n,v])=>({n,fig:v,texto:v?'':'—',on:(ap.emblema||'')==v,f:()=>ap.emblema=v}))};
 let aba='Temas',limite=36,catSel='';
 function mostrar(){const gg0=$('gg'),rolY=gg0?gg0.scrollTop:0;$('gabas').replaceChildren(...Object.keys(ABAS).map(a=>btn(a,()=>{aba=a;limite=36;catSel='';$('gq').value='';mostrar()},a==aba?'on':'')));
-const q=$('gq').value.toLowerCase(),todos=ABAS[aba](),cats=[...new Set(todos.map(i=>i.cat).filter(Boolean))];
+const semAcento=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const q=semAcento($('gq').value),todos=ABAS[aba](),cats=[...new Set(todos.map(i=>i.cat).filter(Boolean))];
 $('gcats').replaceChildren(...(cats.length>1?['',...cats].map(c=>btn(c||'Todas',()=>{catSel=c;limite=36;mostrar()},catSel==c?'on':'')):[]));
-const L2=todos.filter(i=>(!catSel||i.cat==catSel)&&(i.n+' '+(i.cat||'')).toLowerCase().includes(q));
+const L2=todos.filter(i=>(!catSel||i.cat==catSel)&&semAcento(i.n+' '+(i.cat||'')).includes(q));
 $('gn').textContent=L2.length+' opções'+(L2.length>limite?' · mostrando '+limite:'');
 const itens=L2.slice(0,limite).map(i=>{const b=btn('',()=>{i.f();aplicar();mostrar()},'gc'+(i.on?' sel':'')),v=document.createElement('span'),t=document.createElement('small');
 if(i.fundo){v.style.background=i.fundo;if(i.capa||i.tam)v.style.backgroundSize=i.tam||'cover';if(i.pos)v.style.backgroundPosition=i.pos}

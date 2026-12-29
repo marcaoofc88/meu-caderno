@@ -198,7 +198,17 @@ body[data-forma=suave] :is(#h1 button,#trail button,#q,#novo .opc,#novo #mais,#f
 .linhaconta{position:relative}#cx .linhaconta .perfil{width:100%;justify-content:center;padding:8px 56px;min-height:56px}.linhaconta .perfil i{position:absolute;left:11px;top:11px}
 #cx .linhaconta .apagar{position:absolute;right:8px;top:8px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--tx) 9%,transparent);display:flex;align-items:center;justify-content:center;opacity:.85}
 </style><link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2f80ed">
+<meta name="theme-color" content="#101a19">
+<script>/* Barra do Android combinando com o tema desde a primeira pintura:
+   sem isso ela ficava no azul fixo antigo (#2f80ed). */
+try{const a=JSON.parse(localStorage.getItem('mc'))||{},hx=c=>/^#[0-9a-f]{6}$/i.test(c||''),
+g=[hx(a.g?.[0])?a.g[0]:'#2f80ed',hx(a.g?.[1])?a.g[1]:'#8e54e9'],
+mix=(x,y,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(x.substr(i,2),16)*(1-t)+parseInt(y.substr(i,2),16)*t).toString(16).padStart(2,'0')).join(''),
+gm=hx(a.gm)?a.gm:mix(g[0],g[1],.5),
+escuro=a.m=='dark'||(!a.m&&matchMedia('(prefers-color-scheme:dark)').matches),
+cor=mix(gm,escuro?'#101a19':'#f1f5f4',.7);
+document.querySelector('meta[name=theme-color]').content=cor;
+document.documentElement.style.setProperty('--barra',cor)}catch(e){}</script>
 <link rel="icon" href="icone-192.png">
 <script src="nuvem.js"></script><script src="planos.js"></script>
 <script>
@@ -279,6 +289,21 @@ body.desenhando #opt:not([hidden]),body.desenhando #lz:not([hidden]){opacity:0;t
 #grid .it.recebendo-item{outline:3px dashed color-mix(in srgb,var(--g2) 80%,var(--tx));outline-offset:3px;border-radius:16px;background:color-mix(in srgb,var(--g1) 18%,transparent)}
 #grid .it.recebendo-item:after{content:"Soltar para entrar";position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:8;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap;color:#fff;background:linear-gradient(var(--gd),color-mix(in srgb,var(--g1) 55%,#000),color-mix(in srgb,var(--gm) 55%,#000),color-mix(in srgb,var(--g2) 55%,#000));box-shadow:0 4px 12px #0004;pointer-events:none}
 #trail button.recebendo-trilha{outline:3px dashed color-mix(in srgb,var(--g2) 80%,var(--tx));outline-offset:2px;background:color-mix(in srgb,var(--g1) 22%,var(--card))}
+/* Barra azul e app mexendo ao arrastar (print 28/12 19h46):
+   a faixa azul era o theme-color/manifest fixos em #2f80ed pintando
+   a barra de gesto do Android; agora a meta acompanha o tema ativo
+   (pintarBarra) e o fundo da raiz usa a mesma cor, sem azul/branco
+   atras. O app todo mexia porque o padding de safe-area no :root,
+   somado a altura 100%, deixava a pagina rolavel por tras da lista;
+   agora o respiro fica no body (border-box, altura da tela) e a
+   raiz nao rola: so a lista rola, sem puxar o cabecalho/botoes.
+   Gesto de sair do Android continua livre (e do sistema). */
+:root{padding:0}
+html{background:var(--barra,#101a19);overflow:hidden}
+body{height:100dvh;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#lib{min-height:0;touch-action:pan-y}
+#pl,#gg,#log{touch-action:pan-y}
+.chips,#trail,#gabas,header,.bar{touch-action:pan-x pan-y}
 #grid .it.segurando-item{z-index:6;transition:none;outline:3px solid color-mix(in srgb,var(--g2) 72%,var(--tx));outline-offset:2px;border-radius:16px;box-shadow:0 14px 30px color-mix(in srgb,var(--g1) 38%,transparent);cursor:grabbing}
 </style>
 </head><body>
@@ -711,12 +736,14 @@ const hexOk=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 function misturaHex(a,b,t=.5){if(!hexOk(a)||!hexOk(b))return hexOk(a)?a:(hexOk(b)?b:'#5f6aeb');return '#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('')}
 function degradeAtual(){const g=[hexOk(ap.g?.[0])?ap.g[0]:G_PADRAO[0],hexOk(ap.g?.[1])?ap.g[1]:G_PADRAO[1]];return{g,gm:hexOk(ap.gm)?ap.gm:misturaHex(g[0],g[1]),ang:GD_ANGULO[ap.gd]??160}}
 function pintarDegrade(){const{g,gm,ang}=degradeAtual(),pv=$('gprev');if(pv)pv.style.background=`linear-gradient(${ang}deg,${g[0]},${gm},${g[1]})`;[['c1',g[0]],['cm',gm],['c2',g[1]]].forEach(([i,c])=>{const b=$(i);if(b){b.style.background=c;b.style.color=ink(c);b.style.borderColor='transparent'}});const dir=$('gdir');if(dir)[...dir.children].forEach(b=>b.classList.toggle('on',b.dataset.gd==(ap.gd||'d')))}
-function aplicar(){if(ap.m)root.dataset.theme=ap.m;else if(orig)root.dataset.theme=orig;else delete root.dataset.theme;const dg=degradeAtual();root.style.setProperty('--g1',dg.g[0]);root.style.setProperty('--gm',dg.gm);root.style.setProperty('--g2',dg.g[1]);root.style.setProperty('--gd',dg.ang+'deg');document.body.classList.toggle('lista',!!ap.l);try{localStorage.setItem('mc',JSON.stringify(ap))}catch(e){}pintarDegrade();window.enfeitar?.();try{if(note)draw()}catch(e){}}
+function pintarBarra(dg){const escuro=ap.m=='dark'||(!ap.m&&matchMedia('(prefers-color-scheme:dark)').matches),cor=misturaHex(dg.gm,escuro?'#101a19':'#f1f5f4',.7);root.style.setProperty('--barra',cor);document.querySelector('meta[name=theme-color]')?.setAttribute('content',cor)}
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{if(!ap.m)aplicar()});
+function aplicar(){if(ap.m)root.dataset.theme=ap.m;else if(orig)root.dataset.theme=orig;else delete root.dataset.theme;const dg=degradeAtual();root.style.setProperty('--g1',dg.g[0]);root.style.setProperty('--gm',dg.gm);root.style.setProperty('--g2',dg.g[1]);root.style.setProperty('--gd',dg.ang+'deg');pintarBarra(dg);document.body.classList.toggle('lista',!!ap.l);try{localStorage.setItem('mc',JSON.stringify(ap))}catch(e){}pintarDegrade();window.enfeitar?.();try{if(note)draw()}catch(e){}}
 function temas(){$('modos').replaceChildren(...[['','Automático'],['light','Claro'],['dark','Escuro']].map(([v,n])=>btn(n,()=>{ap.m=v;aplicar();temas()},(ap.m||'')==v?'on':'')))}
-[['#2f80ed','#8e54e9'],['#11998e','#38ef7d'],['#ff512f','#f09819'],['#ec4899','#8b5cf6'],['#0f4c81','#26d0ce'],['#64748b','#1e293b']].forEach(g=>{const b=btn('',()=>{ap.g=[...g];ap.gm=misturaHex(g[0],g[1]);aplicar()},'sw');b.style.background=`linear-gradient(135deg,${g[0]},${misturaHex(g[0],g[1])},${g[1]})`;b.ariaLabel='Degradê';$('grads').append(b)});
-[['c1',0],['c2',1]].forEach(([i,n])=>$(i).onclick=async()=>{const{g,gm}=degradeAtual(),v=await pick(g[n]);if(v){const auto=!hexOk(ap.gm)||ap.gm.toLowerCase()==misturaHex(g[0],g[1]);ap.g=[...g];ap.g[n]=v;if(auto)ap.gm=misturaHex(ap.g[0],ap.g[1]);aplicar()}});
-$('cm').onclick=async()=>{const v=await pick(degradeAtual().gm);if(v){ap.gm=v;aplicar()}};
-[['v','De cima pra baixo'],['h','Entre os lados'],['d','Diagonal'],['d2','Diagonal invertida']].forEach(([v,n])=>{const b=btn(n,()=>{ap.gd=v;aplicar()});b.dataset.gd=v;$('gdir').append(b)});
+[['#2f80ed','#8e54e9'],['#11998e','#38ef7d'],['#ff512f','#f09819'],['#ec4899','#8b5cf6'],['#0f4c81','#26d0ce'],['#64748b','#1e293b']].forEach(g=>{const b=btn('',()=>{ap.g=[...g];ap.gm=misturaHex(g[0],g[1]);ap.pastaTema=1;ap.pastaTipo='';aplicar()},'sw');b.style.background=`linear-gradient(135deg,${g[0]},${misturaHex(g[0],g[1])},${g[1]})`;b.ariaLabel='Degradê';$('grads').append(b)});
+[['c1',0],['c2',1]].forEach(([i,n])=>$(i).onclick=async()=>{const{g,gm}=degradeAtual(),v=await pick(g[n]);if(v){const auto=!hexOk(ap.gm)||ap.gm.toLowerCase()==misturaHex(g[0],g[1]);ap.g=[...g];ap.g[n]=v;if(auto)ap.gm=misturaHex(ap.g[0],ap.g[1]);ap.pastaTema=1;ap.pastaTipo='';aplicar()}});
+$('cm').onclick=async()=>{const v=await pick(degradeAtual().gm);if(v){ap.gm=v;ap.pastaTema=1;ap.pastaTipo='';aplicar()}};
+[['v','De cima pra baixo'],['h','Entre os lados'],['d','Diagonal'],['d2','Diagonal invertida']].forEach(([v,n])=>{const b=btn(n,()=>{ap.gd=v;ap.pastaTema=1;ap.pastaTipo='';aplicar()});b.dataset.gd=v;$('gdir').append(b)});
 $('tema').onclick=()=>{temas();$('tm').showModal()};$('modo').onclick=()=>{ap.l=!ap.l;aplicar()};aplicar();
 const folha=c=>{P().bg=c;save();draw()};
 ['#fdfdfb','#fbf3dc','#e8f2fc','#e9f6ec','#fdebf1','#2b3038','#101214'].forEach(c=>{const b=btn('',()=>folha(c),'sw');b.style.background=c;b.ariaLabel='Folha '+c;$('folhas').append(b)});
